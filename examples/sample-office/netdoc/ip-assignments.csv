@@ -1,0 +1,22 @@
+Device,Type,VLAN,VLAN ID,IP address,Mask,Gateway,Role,Method
+FW-01,gateway,MGMT,10,10.99.10.1,255.255.255.0,,VLAN 10 gateway (sub-interface / SVI),static
+FW-01,gateway,SVR,20,10.99.20.1,255.255.255.0,,VLAN 20 gateway (sub-interface / SVI),static
+FW-01,gateway,SECURITY,30,10.99.30.1,255.255.255.0,,VLAN 30 gateway (sub-interface / SVI),static
+FW-01,gateway,STAFF-LAN,40,10.99.40.1,255.255.254.0,,VLAN 40 gateway (sub-interface / SVI),static
+FW-01,gateway,STAFF-WIFI,50,10.99.50.1,255.255.254.0,,VLAN 50 gateway (sub-interface / SVI),static
+FW-01,gateway,GUEST-WIFI,60,10.99.60.1,255.255.254.0,,VLAN 60 gateway (sub-interface / SVI),static
+LB-01,load_balancer,MGMT,10,10.99.10.2,255.255.255.0,10.99.10.1,management,static
+SW-01,poe_switch,MGMT,10,10.99.10.20,255.255.255.0,10.99.10.1,management,static
+SW-02,edge_switch,MGMT,10,10.99.10.21,255.255.255.0,10.99.10.1,management,static
+NAS-01,nas,SVR,20,10.99.20.50,255.255.255.0,10.99.20.1,service,static
+NVR-01,nvr,SECURITY,30,10.99.30.10,255.255.255.0,10.99.30.1,service,static
+UPS-01,ups,MGMT,10,10.99.10.90,255.255.255.0,10.99.10.1,management,static
+AP-01,ap,MGMT,10,10.99.10.50,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
+AP-02,ap,MGMT,10,10.99.10.51,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
+AP-03,ap,MGMT,10,10.99.10.52,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
+AP-04,ap,MGMT,10,10.99.10.53,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
+CAM-01,camera,SECURITY,30,10.99.30.30,255.255.255.0,10.99.30.1,camera (static or DHCP reservation),static
+CAM-02,camera,SECURITY,30,10.99.30.31,255.255.255.0,10.99.30.1,camera (static or DHCP reservation),static
+CAM-03,camera,SECURITY,30,10.99.30.32,255.255.255.0,10.99.30.1,camera (static or DHCP reservation),static
+D-016 Meeting TV,tv,STAFF-LAN,40,10.99.40.50,255.255.254.0,10.99.40.1,DHCP reservation,static
+D-017 MFP,printer,STAFF-LAN,40,10.99.40.20,255.255.254.0,10.99.40.1,DHCP reservation,static

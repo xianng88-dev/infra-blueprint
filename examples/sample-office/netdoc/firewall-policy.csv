@@ -1,0 +1,11 @@
+From \ To,MGMT,SVR,SECURITY,STAFF-LAN,STAFF-WIFI,GUEST-WIFI,INTERNET
+MGMT,—,limited,limited,limited,limited,deny,limited
+SVR,deny,—,limited,deny,deny,deny,limited
+SECURITY,deny,limited,—,deny,deny,deny,limited
+STAFF-LAN,deny,allow,limited,—,deny,deny,allow
+STAFF-WIFI,deny,allow,deny,deny,—,deny,allow
+GUEST-WIFI,deny,deny,deny,deny,deny,—,allow
+
+allow = permitted (restrict to needed services where practical)
+"limited = named hosts / ports only (e.g. IT admin hosts to MGMT, NVR to cameras)"
+deny = blocked; GUEST-WIFI is internet-only with client isolation

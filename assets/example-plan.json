@@ -1,0 +1,1381 @@
+{
+ "project": {
+  "name": "Sample Office – IT Infrastructure Plan",
+  "site": "Contoso Demo Office (fictitious)",
+  "revision": "R0",
+  "date": "2027-01-15",
+  "author": "Demo",
+  "source": "Fictitious sample plan for the README",
+  "headcount": 16
+ },
+ "boundary": [
+  [
+   0,
+   0
+  ],
+  [
+   22000,
+   0
+  ],
+  [
+   22000,
+   14000
+  ],
+  [
+   0,
+   14000
+  ]
+ ],
+ "rooms": [
+  {
+   "id": "R-OF1",
+   "name": "Office 1",
+   "type": "office",
+   "rect": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "label_at": "bottom"
+  },
+  {
+   "id": "R-OF2",
+   "name": "Office 2",
+   "type": "office",
+   "rect": [
+    4000,
+    0,
+    4000,
+    4000
+   ],
+   "label_at": "bottom"
+  },
+  {
+   "id": "R-MR1",
+   "name": "Meeting Room",
+   "type": "meeting",
+   "rect": [
+    16000,
+    0,
+    6000,
+    4500
+   ],
+   "seats": 8
+  },
+  {
+   "id": "R-OPEN",
+   "name": "Open Workstations",
+   "type": "open",
+   "rect": [
+    8400,
+    4900,
+    7600,
+    5700
+   ],
+   "seats": 12,
+   "label_at": [
+    14200,
+    10350
+   ]
+  },
+  {
+   "id": "R-SVR",
+   "name": "Server Room",
+   "type": "server",
+   "rect": [
+    0,
+    11000,
+    2500,
+    3000
+   ],
+   "label_at": "bottom"
+  },
+  {
+   "id": "R-PAN",
+   "name": "Pantry",
+   "type": "pantry",
+   "rect": [
+    2500,
+    11000,
+    3500,
+    3000
+   ],
+   "label_at": [
+    4250,
+    11500
+   ]
+  },
+  {
+   "id": "R-PRT",
+   "name": "Print",
+   "type": "print",
+   "rect": [
+    6000,
+    12000,
+    2000,
+    2000
+   ]
+  },
+  {
+   "id": "R-REC",
+   "name": "Reception",
+   "type": "reception",
+   "rect": [
+    13000,
+    11000,
+    5000,
+    3000
+   ]
+  }
+ ],
+ "walls": [
+  {
+   "from": [
+    0,
+    4000
+   ],
+   "to": [
+    2700,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    3600,
+    4000
+   ],
+   "to": [
+    6700,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    7600,
+    4000
+   ],
+   "to": [
+    8000,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    4000,
+    0
+   ],
+   "to": [
+    4000,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    8000,
+    0
+   ],
+   "to": [
+    8000,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    16000,
+    0
+   ],
+   "to": [
+    16000,
+    3300
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    16000,
+    4200
+   ],
+   "to": [
+    16000,
+    4500
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    16000,
+    4500
+   ],
+   "to": [
+    22000,
+    4500
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    0,
+    11000
+   ],
+   "to": [
+    2500,
+    11000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    2500,
+    11000
+   ],
+   "to": [
+    2500,
+    11700
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    2500,
+    12600
+   ],
+   "to": [
+    2500,
+    14000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    2500,
+    11000
+   ],
+   "to": [
+    3600,
+    11000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    4500,
+    11000
+   ],
+   "to": [
+    6000,
+    11000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    6000,
+    11000
+   ],
+   "to": [
+    6000,
+    14000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    6000,
+    12000
+   ],
+   "to": [
+    6400,
+    12000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    7300,
+    12000
+   ],
+   "to": [
+    8000,
+    12000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    8000,
+    12000
+   ],
+   "to": [
+    8000,
+    14000
+   ],
+   "kind": "new"
+  }
+ ],
+ "doors": [
+  {
+   "at": [
+    2700,
+    4000
+   ],
+   "width": 900,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "down"
+  },
+  {
+   "at": [
+    6700,
+    4000
+   ],
+   "width": 900,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "down"
+  },
+  {
+   "at": [
+    16000,
+    3300
+   ],
+   "width": 900,
+   "wall": "v",
+   "kind": "hinged",
+   "swing": "left"
+  },
+  {
+   "at": [
+    2500,
+    11700
+   ],
+   "width": 900,
+   "wall": "v",
+   "kind": "hinged",
+   "swing": "right"
+  },
+  {
+   "at": [
+    3600,
+    11000
+   ],
+   "width": 900,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "up"
+  },
+  {
+   "at": [
+    6400,
+    12000
+   ],
+   "width": 900,
+   "wall": "h",
+   "kind": "sliding",
+   "swing": "right"
+  },
+  {
+   "at": [
+    10500,
+    14000
+   ],
+   "width": 1800,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "up"
+  }
+ ],
+ "columns": [
+  {
+   "rect": [
+    7700,
+    6700,
+    600,
+    600
+   ]
+  },
+  {
+   "rect": [
+    15700,
+    8700,
+    600,
+    600
+   ]
+  }
+ ],
+ "furniture": [
+  {
+   "type": "desk",
+   "rect": [
+    1100,
+    900,
+    1800,
+    800
+   ],
+   "label": "Office 1 desk"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    1750,
+    300,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    1300,
+    1950,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    2200,
+    1950,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "cabinet",
+   "rect": [
+    200,
+    3200,
+    1000,
+    500
+   ],
+   "label": "Cab."
+  },
+  {
+   "type": "desk",
+   "rect": [
+    5100,
+    900,
+    1800,
+    800
+   ],
+   "label": "Office 2 desk"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    5750,
+    300,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    5300,
+    1950,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    6200,
+    1950,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "cabinet",
+   "rect": [
+    4200,
+    3200,
+    1000,
+    500
+   ],
+   "label": "Cab."
+  },
+  {
+   "type": "desk",
+   "rect": [
+    9000,
+    5600,
+    1400,
+    700
+   ],
+   "label": "WS1"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    9450,
+    4900,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    10400,
+    5600,
+    1400,
+    700
+   ],
+   "label": "WS2"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    10850,
+    4900,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    11800,
+    5600,
+    1400,
+    700
+   ],
+   "label": "WS3"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    12250,
+    4900,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    9000,
+    6300,
+    1400,
+    700
+   ],
+   "label": "WS4"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    9450,
+    7200,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    10400,
+    6300,
+    1400,
+    700
+   ],
+   "label": "WS5"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    10850,
+    7200,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    11800,
+    6300,
+    1400,
+    700
+   ],
+   "label": "WS6"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    12250,
+    7200,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    9000,
+    8400,
+    1400,
+    700
+   ],
+   "label": "WS7"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    9450,
+    7700,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    10400,
+    8400,
+    1400,
+    700
+   ],
+   "label": "WS8"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    10850,
+    7700,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    11800,
+    8400,
+    1400,
+    700
+   ],
+   "label": "WS9"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    12250,
+    7700,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    9000,
+    9100,
+    1400,
+    700
+   ],
+   "label": "WS10"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    9450,
+    10000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    10400,
+    9100,
+    1400,
+    700
+   ],
+   "label": "WS11"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    10850,
+    10000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    11800,
+    9100,
+    1400,
+    700
+   ],
+   "label": "WS12"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    12250,
+    10000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "table",
+   "rect": [
+    17200,
+    1650,
+    3600,
+    1200
+   ],
+   "label": "Table 3.6 × 1.2"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    17400,
+    1000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    17400,
+    3000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    18300,
+    1000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    18300,
+    3000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    19200,
+    1000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    19200,
+    3000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    20100,
+    1000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    20100,
+    3000,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "tv",
+   "rect": [
+    21850,
+    1450,
+    150,
+    1600
+   ],
+   "label": "TV"
+  },
+  {
+   "type": "printer",
+   "rect": [
+    6500,
+    12800,
+    1100,
+    800
+   ],
+   "label": "MFP"
+  },
+  {
+   "type": "counter",
+   "rect": [
+    2700,
+    13300,
+    3100,
+    600
+   ],
+   "label": "Counter + sink"
+  },
+  {
+   "type": "round_table",
+   "rect": [
+    3600,
+    11800,
+    1100,
+    1100
+   ]
+  },
+  {
+   "type": "sofa",
+   "rect": [
+    14500,
+    11800,
+    2000,
+    800
+   ],
+   "label": "Sofa"
+  }
+ ],
+ "it": {
+  "points": [
+   {
+    "id": "D-001",
+    "type": "combo",
+    "at": [
+     2000,
+     1700
+    ],
+    "mount": "floor",
+    "serves": "Office 1 desk",
+    "qty": 2
+   },
+   {
+    "id": "D-002",
+    "type": "combo",
+    "at": [
+     6000,
+     1700
+    ],
+    "mount": "floor",
+    "serves": "Office 2 desk",
+    "qty": 2
+   },
+   {
+    "id": "D-003",
+    "type": "combo",
+    "at": [
+     9380,
+     6160
+    ],
+    "mount": "floor",
+    "serves": "WS1",
+    "qty": 1
+   },
+   {
+    "id": "D-004",
+    "type": "combo",
+    "at": [
+     10780,
+     6160
+    ],
+    "mount": "floor",
+    "serves": "WS2",
+    "qty": 1
+   },
+   {
+    "id": "D-005",
+    "type": "combo",
+    "at": [
+     12180,
+     6160
+    ],
+    "mount": "floor",
+    "serves": "WS3",
+    "qty": 1
+   },
+   {
+    "id": "D-006",
+    "type": "combo",
+    "at": [
+     9380,
+     6440
+    ],
+    "mount": "floor",
+    "serves": "WS4",
+    "qty": 1
+   },
+   {
+    "id": "D-007",
+    "type": "combo",
+    "at": [
+     10780,
+     6440
+    ],
+    "mount": "floor",
+    "serves": "WS5",
+    "qty": 1
+   },
+   {
+    "id": "D-008",
+    "type": "combo",
+    "at": [
+     12180,
+     6440
+    ],
+    "mount": "floor",
+    "serves": "WS6",
+    "qty": 1
+   },
+   {
+    "id": "D-009",
+    "type": "combo",
+    "at": [
+     9380,
+     8960
+    ],
+    "mount": "floor",
+    "serves": "WS7",
+    "qty": 1
+   },
+   {
+    "id": "D-010",
+    "type": "combo",
+    "at": [
+     10780,
+     8960
+    ],
+    "mount": "floor",
+    "serves": "WS8",
+    "qty": 1
+   },
+   {
+    "id": "D-011",
+    "type": "combo",
+    "at": [
+     12180,
+     8960
+    ],
+    "mount": "floor",
+    "serves": "WS9",
+    "qty": 1
+   },
+   {
+    "id": "D-012",
+    "type": "combo",
+    "at": [
+     9380,
+     9240
+    ],
+    "mount": "floor",
+    "serves": "WS10",
+    "qty": 1
+   },
+   {
+    "id": "D-013",
+    "type": "combo",
+    "at": [
+     10780,
+     9240
+    ],
+    "mount": "floor",
+    "serves": "WS11",
+    "qty": 1
+   },
+   {
+    "id": "D-014",
+    "type": "combo",
+    "at": [
+     12180,
+     9240
+    ],
+    "mount": "floor",
+    "serves": "WS12",
+    "qty": 1
+   },
+   {
+    "id": "D-015",
+    "type": "combo",
+    "at": [
+     19000,
+     2650
+    ],
+    "mount": "floor",
+    "serves": "Meeting table",
+    "qty": 2
+   },
+   {
+    "id": "D-016",
+    "type": "combo",
+    "at": [
+     21600,
+     2250
+    ],
+    "mount": "wall",
+    "serves": "Meeting TV",
+    "qty": 1,
+    "device": "tv"
+   },
+   {
+    "id": "D-017",
+    "type": "combo",
+    "at": [
+     7050,
+     13700
+    ],
+    "mount": "wall",
+    "serves": "MFP",
+    "qty": 1,
+    "device": "printer"
+   }
+  ],
+  "aps": [
+   {
+    "id": "AP-01",
+    "at": [
+     5200,
+     7400
+    ],
+    "model": "verify",
+    "poe_w": 25.5
+   },
+   {
+    "id": "AP-02",
+    "at": [
+     14600,
+     7400
+    ],
+    "model": "verify",
+    "poe_w": 25.5
+   },
+   {
+    "id": "AP-03",
+    "at": [
+     17300,
+     3900
+    ],
+    "model": "verify",
+    "poe_w": 25.5
+   },
+   {
+    "id": "AP-04",
+    "at": [
+     19000,
+     9500
+    ],
+    "model": "verify",
+    "poe_w": 25.5
+   }
+  ],
+  "cameras": [
+   {
+    "id": "CAM-01",
+    "at": [
+     13000,
+     13600
+    ],
+    "model": "verify",
+    "poe_w": 12.95
+   },
+   {
+    "id": "CAM-02",
+    "at": [
+     3000,
+     10600
+    ],
+    "model": "verify",
+    "poe_w": 12.95
+   },
+   {
+    "id": "CAM-03",
+    "at": [
+     15000,
+     4900
+    ],
+    "model": "verify",
+    "poe_w": 12.95
+   }
+  ],
+  "access": [
+   {
+    "id": "DA-01",
+    "at": [
+     9900,
+     13450
+    ],
+    "model": "verify",
+    "poe_w": 12.95
+   },
+   {
+    "id": "DA-02",
+    "at": [
+     2800,
+     12800
+    ],
+    "model": "verify",
+    "poe_w": 12.95
+   }
+  ],
+  "racks": [
+   {
+    "id": "RACK-01",
+    "rect": [
+     300,
+     11400,
+     600,
+     1000
+    ],
+    "size_u": 42
+   }
+  ],
+  "trays": [
+   {
+    "path": [
+     [
+      1250,
+      11000
+     ],
+     [
+      1250,
+      4400
+     ],
+     [
+      21000,
+      4400
+     ]
+    ],
+    "kind": "ceiling"
+   },
+   {
+    "path": [
+     [
+      11000,
+      4400
+     ],
+     [
+      11000,
+      12500
+     ]
+    ],
+    "kind": "ceiling"
+   },
+   {
+    "path": [
+     [
+      1250,
+      4400
+     ],
+     [
+      1250,
+      2000
+     ]
+    ],
+    "kind": "ceiling"
+   }
+  ],
+  "equipment": [
+   {
+    "id": "ISP-01",
+    "type": "isp",
+    "model": "ISP A fibre ONT",
+    "rack": "RACK-01",
+    "u": 1,
+    "power_w": 15
+   },
+   {
+    "id": "ISP-02",
+    "type": "isp",
+    "model": "ISP B fibre ONT (backup)",
+    "rack": "RACK-01",
+    "u": 1,
+    "power_w": 15
+   },
+   {
+    "id": "LB-01",
+    "type": "load_balancer",
+    "model": "verify (dual-WAN load balancer)",
+    "rack": "RACK-01",
+    "u": 1,
+    "power_w": 25
+   },
+   {
+    "id": "FW-01",
+    "type": "firewall",
+    "model": "verify (NGFW)",
+    "rack": "RACK-01",
+    "u": 1,
+    "power_w": 60
+   },
+   {
+    "id": "SW-01",
+    "type": "poe_switch",
+    "model": "verify (48-port PoE+, 4× SFP+)",
+    "rack": "RACK-01",
+    "u": 1,
+    "ports": 48,
+    "uplink_ports": 4,
+    "poe_budget_w": 740,
+    "power_w": 150
+   },
+   {
+    "id": "SW-02",
+    "type": "edge_switch",
+    "model": "verify (24-port, 2× SFP+)",
+    "rack": "RACK-01",
+    "u": 1,
+    "ports": 24,
+    "uplink_ports": 2,
+    "power_w": 40
+   },
+   {
+    "id": "PP-A",
+    "type": "patch_panel",
+    "model": "Cat6 24-port",
+    "rack": "RACK-01",
+    "u": 1,
+    "ports": 24
+   },
+   {
+    "id": "PP-B",
+    "type": "patch_panel",
+    "model": "Cat6 24-port",
+    "rack": "RACK-01",
+    "u": 1,
+    "ports": 24
+   },
+   {
+    "id": "NAS-01",
+    "type": "nas",
+    "model": "verify (4-bay NAS)",
+    "rack": "RACK-01",
+    "u": 2,
+    "power_w": 60
+   },
+   {
+    "id": "NVR-01",
+    "type": "nvr",
+    "model": "verify (8-ch NVR)",
+    "rack": "RACK-01",
+    "u": 2,
+    "power_w": 60
+   },
+   {
+    "id": "UPS-01",
+    "type": "ups",
+    "model": "verify (online, rack-mount)",
+    "rack": "RACK-01",
+    "u": 2,
+    "va": 2000,
+    "power_w": 0
+   }
+  ],
+  "circuits": [
+   {
+    "id": "C-SVR",
+    "purpose": "Server room – UPS input",
+    "amps": 20,
+    "dedicated": true
+   },
+   {
+    "id": "C-AC",
+    "purpose": "Server room A/C (duty + standby)",
+    "amps": 20,
+    "dedicated": true
+   },
+   {
+    "id": "C-WS1",
+    "purpose": "Workstations WS1–WS6",
+    "amps": 20,
+    "dedicated": false
+   },
+   {
+    "id": "C-WS2",
+    "purpose": "Workstations WS7–WS12",
+    "amps": 20,
+    "dedicated": false
+   }
+  ],
+  "rack_location_for_cable": "RACK-01",
+  "ceiling_height_mm": 2700
+ },
+ "network": {
+  "site_octet": 99,
+  "gateway": "low",
+  "growth": 0.3,
+  "wifi_devices_per_user": 2.5,
+  "guest_capacity": 40,
+  "links": [
+   {
+    "from": "ISP-01",
+    "to": "LB-01",
+    "type": "1G – fibre 500 Mbps"
+   },
+   {
+    "from": "ISP-02",
+    "to": "LB-01",
+    "type": "1G – fibre 300 Mbps (backup)"
+   },
+   {
+    "from": "LB-01",
+    "to": "FW-01",
+    "type": "1G copper"
+   },
+   {
+    "from": "FW-01",
+    "to": "SW-01",
+    "type": "10G SFP+ DAC"
+   },
+   {
+    "from": "SW-01",
+    "to": "SW-02",
+    "type": "10G SFP+ DAC"
+   }
+  ],
+  "wan": [
+   {
+    "name": "SD-WAN / IPsec to HQ",
+    "type": "over internet"
+   }
+  ]
+ },
+ "assumptions": [
+  "Sample geometry – not a real building",
+  "Ceiling height 2.7 m",
+  "False ceiling throughout (tray above ceiling)"
+ ],
+ "open_questions": [
+  "Building riser location – confirm with landlord",
+  "Glass or plasterboard for meeting room walls?"
+ ],
+ "notes": [
+  "Each workstation: 2 power + 1 data (combo floor box)",
+  "Server room A/C runs 24/7, duty + standby",
+  "Data / power points shown are requirements for the M&E contractor"
+ ]
+}

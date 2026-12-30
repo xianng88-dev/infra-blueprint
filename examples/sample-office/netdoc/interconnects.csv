@@ -1,0 +1,6 @@
+From,From port,To,To port,Media / speed,Mode,Native VLAN,Tagged VLANs,LAG,Service
+ISP-01,LAN1,LB-01,wan1,1G – fibre 500 Mbps,routed,,,,WAN / internet uplink
+ISP-02,LAN1,LB-01,wan2,1G – fibre 300 Mbps (backup),routed,,,,WAN / internet uplink
+LB-01,lan1,FW-01,wan1,1G copper,routed,,,,Load balancer ↔ firewall (WAN side)
+FW-01,lan1,SW-01,45,10G SFP+ DAC,trunk,UNUSED,"MGMT,SVR,SECURITY,STAFF-LAN,STAFF-WIFI,GUEST-WIFI",,Firewall ↔ switch trunk (all routed VLANs)
+SW-01,46,SW-02,23,10G SFP+ DAC,trunk,UNUSED,"MGMT,SVR,SECURITY,STAFF-LAN,STAFF-WIFI,GUEST-WIFI",,Switch ↔ switch trunk

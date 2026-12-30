@@ -1,0 +1,8 @@
+VLAN ID,Name,Purpose,Subnet,Mask,Gateway,DHCP start,DHCP end,DHCP size,Static range,DNS,Est. addresses needed
+10,MGMT,"Management: firewall, load balancers, core and edge switches, APs, UPS",10.99.10.0/24,255.255.255.0,10.99.10.1,,,0,10.99.10.2 – 10.99.10.99,10.99.10.1,10
+20,SVR,"Servers: physical and virtual servers, NAS",10.99.20.0/24,255.255.255.0,10.99.20.1,,,0,10.99.20.2 – 10.99.20.99,10.99.20.1,1
+30,SECURITY,"Security: CCTV, CCTV NAS/NVR, door access",10.99.30.0/24,255.255.255.0,10.99.30.1,10.99.30.100,10.99.30.250,151,10.99.30.2 – 10.99.30.99,10.99.30.1,8
+40,STAFF-LAN,Staff PCs on wired LAN,10.99.40.0/23,255.255.254.0,10.99.40.1,10.99.40.100,10.99.41.250,407,10.99.40.2 – 10.99.40.99,10.99.40.1,26
+50,STAFF-WIFI,Staff PCs and mobiles on Wi-Fi,10.99.50.0/23,255.255.254.0,10.99.50.1,10.99.50.100,10.99.51.250,407,10.99.50.2 – 10.99.50.99,10.99.50.1,52
+60,GUEST-WIFI,"Guest Wi-Fi: internet only, isolated from all internal VLANs",10.99.60.0/23,255.255.254.0,10.99.60.1,10.99.60.100,10.99.61.250,407,10.99.60.2 – 10.99.60.99,10.99.60.1,52
+999,UNUSED,Parking VLAN for unused ports and trunk native VLAN; not routed,,,,,,,,,

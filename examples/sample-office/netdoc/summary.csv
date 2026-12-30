@@ -1,0 +1,20 @@
+Item,Value
+Project,Sample Office – IT Infrastructure Plan
+Site,Contoso Demo Office (fictitious)
+Revision,R0
+Date,2027-01-15
+Site range,10.99.0.0/16
+Headcount,16
+Data outlets,20
+Power outlets,20
+Wi-Fi APs,4
+CCTV cameras,3
+Door access readers,2
+Racks,1
+Switches,2
+Horizontal cable runs,29
+VLANs (routed),6
+Switch ports needed / usable,32 / 66
+PoE demand / budget (W),166.8 / 740
+UPS needed / planned (VA),900 / 2000
+Warnings,0

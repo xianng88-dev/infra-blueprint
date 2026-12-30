@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use or reference this skill, please credit it as below."
+title: "Infra Blueprint – a Claude skill for IT infrastructure and network planning"
+authors:
+  - given-names: Alvin
+    family-names: Ng
+version: 0.2.0
+date-released: 2026-12-30
+license: Apache-2.0

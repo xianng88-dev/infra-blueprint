@@ -1,0 +1,19 @@
+item,model / spec,qty
+access_reader,verify,2
+ap,verify,4
+camera,verify,3
+edge_switch,"verify (24-port, 2× SFP+)",1
+firewall,verify (NGFW),1
+isp,ISP A fibre ONT,1
+isp,ISP B fibre ONT (backup),1
+load_balancer,verify (dual-WAN load balancer),1
+nas,verify (4-bay NAS),1
+nvr,verify (8-ch NVR),1
+patch_panel,Cat6 24-port,2
+poe_switch,"verify (48-port PoE+, 4× SFP+)",1
+rack,42U floor-standing rack,1
+ups,"verify (online, rack-mount)",1
+data outlet (faceplate / floor box),Cat6 / Cat6A,20
+power outlet,"twin outlet, rating per local code",20
+"horizontal cable (estimate, m)",Cat6 / Cat6A,736
+patch cords,one per used port + 10% spare,36
