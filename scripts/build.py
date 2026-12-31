@@ -5,7 +5,7 @@ Usage: python build.py plan.json --out out/
 
 Runs calc.py (report, port map, BOM), netdoc.py (VLAN/IP/switch-port workbook + CSVs) and
 render_svg.py (floor plan, physical network, logical network, rack elevation, preview), then
-check.py (VLANs, IP addresses and switch ports must not contradict each other).
+design.py (doors, windows, server room, Wi-Fi placement) and check.py (VLANs, IP addresses and switch ports must not contradict each other).
 """
 import argparse, os, subprocess, sys
 
@@ -23,6 +23,8 @@ def main():
                            (["--no-credit"] if a.no_credit and script == "render_svg.py" else []))
         if r.returncode:
             return r.returncode
+    print("== design.py", flush=True)
+    subprocess.run([sys.executable, os.path.join(HERE, "design.py"), a.plan])
     print("== check.py", flush=True)
     r = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), a.plan])
     if r.returncode:

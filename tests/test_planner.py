@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-import calc, check, netlib, render_svg  # noqa: E402
+import calc, check, design, netlib, render_svg  # noqa: E402
 
 with open(os.path.join(ROOT, "assets", "example-plan.json"), encoding="utf-8") as f:
     EXAMPLE = json.load(f)
@@ -113,8 +113,67 @@ class PhysicalDrawing(unittest.TestCase):
             self.assert_clean(network(n_access, n_core))
 
 
+class DesignReview(unittest.TestCase):
+    def rules(self, p):
+        return {f["rule"] for f in calc.analyse(p)["design"]}
+
+    def door(self, p, i, **k):
+        next(d for d in p["doors"] if d["id"] == i).update(k)
+        return p
+
+    def test_sample_is_clean(self):
+        self.assertEqual(calc.analyse(plan())["design"], [])
+
+    def test_doors(self):
+        for i, change, rule in (("DR-03", {"swing": "down"}, "DR-03"), ("DR-08", {"swing": "up"}, "DR-04"), ("DR-08", {"kind": "sliding"}, "DR-02"),
+                                ("DR-08", {"kind": "double_sliding"}, "DR-04"), ("DR-04", {"width": 700}, "DR-02"), ("DR-01", {"at": [2900, 4000]}, "DR-06"),
+                                ("DR-04", {"at": [17600, 4000], "width": 1100}, "DR-05"), ("DR-03", {"at": [13250, 4600]}, "DR-01")):
+            self.assertIn(rule, self.rules(self.door(plan(), i, **change)), (i, change))
+
+    def test_server_room_through_another_room(self):
+        p = self.door(plan(), "DR-05", at=[4000, 11500], wall="v", swing="right")
+        p["columns"] = []
+        self.assertIn("SR-01", self.rules(p))
+
+    def test_server_room_basics(self):
+        for key, rule in (("cooling", "SR-04"), ("sensors", "SR-09"), ("trays", "SR-06"), ("access", "SR-08"), ("cameras", "SR-08")):
+            p = plan()
+            p["it"][key] = p["it"][key][:1] if key == "cooling" else []
+            self.assertIn(rule, self.rules(p), key)
+        p = plan()
+        room = next(r for r in p["rooms"] if r["type"] == "server")
+        room["ramp"]["rect"][3] = 900
+        self.assertIn("SR-03", self.rules(p))
+        del room["raised_floor_mm"]
+        self.assertIn("SR-03", self.rules(p))
+        p["it"]["cooling"][0]["kw"] = 1
+        self.assertIn("SR-04", self.rules(p))
+        next(r for r in p["rooms"] if r["name"] == "Print + Store")["type"] = "pantry"
+        self.assertIn("SR-07", self.rules(p))
+
+    def test_wifi(self):
+        p = plan()
+        p["it"]["aps"][1]["at"] = [6500, 7850]
+        self.assertIn("WF-02", self.rules(p))
+        p["it"]["aps"][1]["at"] = [10500, 3900]
+        self.assertNotIn("WF-02", self.rules(p))
+        p["it"]["aps"][0]["at"] = [500, 7000]
+        self.assertIn("WF-03", self.rules(p))
+        p = plan()
+        p["it"]["wifi"] = {"target_dbm": -50}
+        self.assertIn("WF-01", self.rules(p))
+
+    def test_exception_is_recorded_not_hidden(self):
+        p = plan()
+        p["it"]["cooling"] = []
+        p["exceptions"] = [{"rule": "SR-04", "reason": "chilled building supply"}]
+        a = calc.analyse(p)
+        self.assertEqual([f["exception"] for f in a["design"]], ["chilled building supply"])
+        self.assertEqual(a["warnings"], [])
+
+
 class Credit(unittest.TestCase):
-    FILES = ("floorplan.svg", "physical-network.svg", "logical.svg", "rack.svg")
+    FILES = ("floorplan.svg", "wifi.svg", "physical-network.svg", "logical.svg", "rack.svg")
 
     def draw(self, p, *flags):
         with tempfile.TemporaryDirectory() as d:
@@ -135,13 +194,13 @@ class Credit(unittest.TestCase):
             return res
 
     def test_on_by_default(self):
-        self.assertEqual(self.draw(plan()), [True] * 4)
+        self.assertEqual(self.draw(plan()), [True] * 5)
 
     def test_can_be_turned_off(self):
         p = plan()
         p["project"]["credit"] = False
-        self.assertEqual(self.draw(p), [False] * 4)
-        self.assertEqual(self.draw(plan(), "--no-credit"), [False] * 4)
+        self.assertEqual(self.draw(p), [False] * 5)
+        self.assertEqual(self.draw(plan(), "--no-credit"), [False] * 5)
 
 
 if __name__ == "__main__":

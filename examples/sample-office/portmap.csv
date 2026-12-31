@@ -1,30 +1,38 @@
 point,type,serves,room,vlan,patch_port,switch,switch_port,mode,poe,est_length_m
-AP-01,ap,Wi-Fi AP,,MGMT,PP-A-21,SW-01,21,trunk,Y,18.4
-AP-02,ap,Wi-Fi AP,Open Workstations,MGMT,PP-A-22,SW-01,22,trunk,Y,28.8
-AP-03,ap,Wi-Fi AP,Meeting Room,MGMT,PP-A-23,SW-01,23,trunk,Y,35.6
-AP-04,ap,Wi-Fi AP,,MGMT,PP-A-24,SW-01,24,trunk,Y,31.3
-CAM-01,camera,CCTV camera,Reception,SECURITY,PP-B-01,SW-01,25,access,Y,23.9
-CAM-02,camera,CCTV camera,,SECURITY,PP-B-02,SW-01,26,access,Y,12.5
-CAM-03,camera,CCTV camera,Open Workstations,SECURITY,PP-B-03,SW-01,27,access,Y,31.9
-D-001a,data,Office 1 desk,Office 1,STAFF-LAN,PP-A-01,SW-01,1,access,N,21.2
-D-001b,data,Office 1 desk,Office 1,STAFF-LAN,PP-A-02,SW-01,2,access,N,21.2
-D-002a,data,Office 2 desk,Office 2,STAFF-LAN,PP-A-03,SW-01,3,access,N,25.6
-D-002b,data,Office 2 desk,Office 2,STAFF-LAN,PP-A-04,SW-01,4,access,N,25.6
-D-003,data,WS1,Open Workstations,STAFF-LAN,PP-A-05,SW-01,5,access,N,24.4
-D-004,data,WS2,Open Workstations,STAFF-LAN,PP-A-06,SW-01,6,access,N,25.9
-D-005,data,WS3,Open Workstations,STAFF-LAN,PP-A-07,SW-01,7,access,N,27.5
-D-006,data,WS4,Open Workstations,STAFF-LAN,PP-A-08,SW-01,8,access,N,24.1
-D-007,data,WS5,Open Workstations,STAFF-LAN,PP-A-09,SW-01,9,access,N,25.6
-D-008,data,WS6,Open Workstations,STAFF-LAN,PP-A-10,SW-01,10,access,N,27.1
-D-009,data,WS7,Open Workstations,STAFF-LAN,PP-A-11,SW-01,11,access,N,21.3
-D-010,data,WS8,Open Workstations,STAFF-LAN,PP-A-12,SW-01,12,access,N,22.8
-D-011,data,WS9,Open Workstations,STAFF-LAN,PP-A-13,SW-01,13,access,N,24.4
-D-012,data,WS10,Open Workstations,STAFF-LAN,PP-A-14,SW-01,14,access,N,21.0
-D-013,data,WS11,Open Workstations,STAFF-LAN,PP-A-15,SW-01,15,access,N,22.5
-D-014,data,WS12,Open Workstations,STAFF-LAN,PP-A-16,SW-01,16,access,N,24.1
-D-015a,data,Meeting table,Meeting Room,STAFF-LAN,PP-A-17,SW-01,17,access,N,38.8
-D-015b,data,Meeting table,Meeting Room,STAFF-LAN,PP-A-18,SW-01,18,access,N,38.8
-D-016,tv,Meeting TV,Meeting Room,STAFF-LAN,PP-A-20,SW-01,20,access,N,42.1
-D-017,printer,MFP,Print,STAFF-LAN,PP-A-19,SW-01,19,access,N,17.5
-DA-01,access,Door access,,SECURITY,PP-B-04,SW-01,28,access,Y,20.3
-DA-02,access,Door access,Pantry,SECURITY,PP-B-05,SW-01,29,access,Y,11.8
+AP-01,ap,Wi-Fi AP,Open Workstations,MGMT,PP-B-05,SW-01,29,trunk,Y,16.2
+AP-02,ap,Wi-Fi AP,Collaboration,MGMT,PP-B-06,SW-01,30,trunk,Y,29.5
+AP-03,ap,Wi-Fi AP,Open Workstations,MGMT,PP-B-07,SW-01,31,trunk,Y,33.1
+CAM-01,camera,CCTV camera,Reception,SECURITY,PP-B-08,SW-01,32,access,Y,21.9
+CAM-02,camera,CCTV camera,Main walkway,SECURITY,PP-B-09,SW-01,33,access,Y,17.1
+CAM-03,camera,CCTV camera,Walkway,SECURITY,PP-B-10,SW-01,34,access,Y,32.1
+CAM-04,camera,CCTV camera,Server Room,SECURITY,PP-B-11,SW-01,35,access,Y,12.5
+D-001a,data,Office 1 desk,Office 1,STAFF-LAN,PP-A-01,SW-01,1,access,N,21.7
+D-001b,data,Office 1 desk,Office 1,STAFF-LAN,PP-A-02,SW-01,2,access,N,21.7
+D-002a,data,Office 2 desk,Office 2,STAFF-LAN,PP-A-03,SW-01,3,access,N,26.1
+D-002b,data,Office 2 desk,Office 2,STAFF-LAN,PP-A-04,SW-01,4,access,N,26.1
+D-003,data,WS1,Open Workstations,STAFF-LAN,PP-A-05,SW-01,5,access,N,16.6
+D-004,data,WS2,Open Workstations,STAFF-LAN,PP-A-06,SW-01,6,access,N,18.1
+D-005,data,WS3,Open Workstations,STAFF-LAN,PP-A-07,SW-01,7,access,N,19.6
+D-006,data,WS4,Open Workstations,STAFF-LAN,PP-A-08,SW-01,8,access,N,16.3
+D-007,data,WS5,Open Workstations,STAFF-LAN,PP-A-09,SW-01,9,access,N,17.8
+D-008,data,WS6,Open Workstations,STAFF-LAN,PP-A-10,SW-01,10,access,N,19.3
+D-009,data,WS7,Open Workstations,STAFF-LAN,PP-A-11,SW-01,11,access,N,24.3
+D-010,data,WS8,Open Workstations,STAFF-LAN,PP-A-12,SW-01,12,access,N,25.8
+D-011,data,WS9,Open Workstations,STAFF-LAN,PP-A-13,SW-01,13,access,N,27.3
+D-012,data,WS10,Open Workstations,STAFF-LAN,PP-A-14,SW-01,14,access,N,24.0
+D-013,data,WS11,Open Workstations,STAFF-LAN,PP-A-15,SW-01,15,access,N,25.5
+D-014,data,WS12,Open Workstations,STAFF-LAN,PP-A-16,SW-01,16,access,N,27.0
+D-015,data,WS13,Open Workstations,STAFF-LAN,PP-A-17,SW-01,17,access,N,32.0
+D-016,data,WS14,Open Workstations,STAFF-LAN,PP-A-18,SW-01,18,access,N,33.5
+D-017,data,WS15,Open Workstations,STAFF-LAN,PP-A-19,SW-01,19,access,N,35.0
+D-018,data,WS16,Open Workstations,STAFF-LAN,PP-A-20,SW-01,20,access,N,31.7
+D-019,data,WS17,Open Workstations,STAFF-LAN,PP-A-21,SW-01,21,access,N,33.2
+D-020,data,WS18,Open Workstations,STAFF-LAN,PP-A-22,SW-01,22,access,N,34.7
+D-021a,data,Meeting table,Meeting Room,STAFF-LAN,PP-A-23,SW-01,23,access,N,39.2
+D-021b,data,Meeting table,Meeting Room,STAFF-LAN,PP-A-24,SW-01,24,access,N,39.2
+D-022,tv,Meeting TV,Meeting Room,STAFF-LAN,PP-B-03,SW-01,27,access,N,42.8
+D-023,tv,Focus room TV,Focus Room,STAFF-LAN,PP-B-04,SW-01,28,access,N,37.1
+D-024,printer,MFP,Print + Store,STAFF-LAN,PP-B-02,SW-01,26,access,N,13.2
+D-025,data,Reception,Reception,STAFF-LAN,PP-B-01,SW-01,25,access,N,18.5
+DA-01,access,Door access,Reception,SECURITY,PP-B-12,SW-01,36,access,Y,20.6
+DA-02,access,Door access,Main walkway,SECURITY,PP-B-13,SW-01,37,access,Y,12.7

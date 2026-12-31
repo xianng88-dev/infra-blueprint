@@ -1,21 +1,40 @@
 {
  "counts": {
-  "Data outlets": 20,
-  "Power outlets": 20,
-  "Wi-Fi APs": 4,
-  "CCTV cameras": 3,
+  "Data outlets": 28,
+  "Power outlets": 28,
+  "Wi-Fi APs": 3,
+  "CCTV cameras": 4,
   "Door access readers": 2,
   "Racks": 1,
+  "Cooling units": 2,
   "Switches": 2,
-  "Horizontal cable runs": 29,
+  "Horizontal cable runs": 37,
   "VLANs (routed)": 6
  },
- "need": 32,
+ "need": 40,
  "usable": 66,
- "poe_need": 166.8,
+ "poe_need": 154.2,
  "poe_budget": 740.0,
  "ups_need": 900,
  "ups_have": 2000.0,
- "cable_total": 736,
- "warnings": []
+ "cable_total": 943,
+ "warnings": [],
+ "design": [],
+ "wifi": {
+  "coverage": 1.0,
+  "roaming": 1.0,
+  "weakest": -60,
+  "closest_m": 8.7,
+  "target": -67,
+  "roam": -75,
+  "cfg": {
+   "eirp_dbm": 20,
+   "target_dbm": -67,
+   "roam_dbm": -75,
+   "min_coverage": 0.95,
+   "min_spacing_m": 8,
+   "users_per_ap": 30
+  }
+ },
+ "cooling_need": 2.5
 }

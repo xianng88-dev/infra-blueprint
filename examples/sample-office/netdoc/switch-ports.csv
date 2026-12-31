@@ -15,27 +15,27 @@ SW-01,13,used,access,STAFF-LAN,,D-011,eth0,PP-A-13,Staff wired PC,D-011 WS9,N,
 SW-01,14,used,access,STAFF-LAN,,D-012,eth0,PP-A-14,Staff wired PC,D-012 WS10,N,
 SW-01,15,used,access,STAFF-LAN,,D-013,eth0,PP-A-15,Staff wired PC,D-013 WS11,N,
 SW-01,16,used,access,STAFF-LAN,,D-014,eth0,PP-A-16,Staff wired PC,D-014 WS12,N,
-SW-01,17,used,access,STAFF-LAN,,D-015a,eth0,PP-A-17,Staff wired PC,D-015a Meeting table,N,
-SW-01,18,used,access,STAFF-LAN,,D-015b,eth0,PP-A-18,Staff wired PC,D-015b Meeting table,N,
-SW-01,19,used,access,STAFF-LAN,,D-017,eth0,PP-A-19,Printer / MFP,D-017 MFP,N,
-SW-01,20,used,access,STAFF-LAN,,D-016,eth0,PP-A-20,Display / TV,D-016 Meeting TV,N,
-SW-01,21,used,trunk,MGMT,"STAFF-WIFI,GUEST-WIFI",AP-01,eth0,PP-A-21,Wi-Fi AP (trunk),AP-01 Wi-Fi AP,Y,25.5
-SW-01,22,used,trunk,MGMT,"STAFF-WIFI,GUEST-WIFI",AP-02,eth0,PP-A-22,Wi-Fi AP (trunk),AP-02 Wi-Fi AP,Y,25.5
-SW-01,23,used,trunk,MGMT,"STAFF-WIFI,GUEST-WIFI",AP-03,eth0,PP-A-23,Wi-Fi AP (trunk),AP-03 Wi-Fi AP,Y,25.5
-SW-01,24,used,trunk,MGMT,"STAFF-WIFI,GUEST-WIFI",AP-04,eth0,PP-A-24,Wi-Fi AP (trunk),AP-04 Wi-Fi AP,Y,25.5
-SW-01,25,used,access,SECURITY,,CAM-01,eth0,PP-B-01,CCTV camera,CAM-01 CCTV camera,Y,12.95
-SW-01,26,used,access,SECURITY,,CAM-02,eth0,PP-B-02,CCTV camera,CAM-02 CCTV camera,Y,12.95
-SW-01,27,used,access,SECURITY,,CAM-03,eth0,PP-B-03,CCTV camera,CAM-03 CCTV camera,Y,12.95
-SW-01,28,used,access,SECURITY,,DA-01,eth0,PP-B-04,Door access,DA-01 Door access,Y,12.95
-SW-01,29,used,access,SECURITY,,DA-02,eth0,PP-B-05,Door access,DA-02 Door access,Y,12.95
-SW-01,30,spare (shut down),access,UNUSED,,,,,,SPARE,N,
-SW-01,31,spare (shut down),access,UNUSED,,,,,,SPARE,N,
-SW-01,32,spare (shut down),access,UNUSED,,,,,,SPARE,N,
-SW-01,33,spare (shut down),access,UNUSED,,,,,,SPARE,N,
-SW-01,34,spare (shut down),access,UNUSED,,,,,,SPARE,N,
-SW-01,35,spare (shut down),access,UNUSED,,,,,,SPARE,N,
-SW-01,36,spare (shut down),access,UNUSED,,,,,,SPARE,N,
-SW-01,37,spare (shut down),access,UNUSED,,,,,,SPARE,N,
+SW-01,17,used,access,STAFF-LAN,,D-015,eth0,PP-A-17,Staff wired PC,D-015 WS13,N,
+SW-01,18,used,access,STAFF-LAN,,D-016,eth0,PP-A-18,Staff wired PC,D-016 WS14,N,
+SW-01,19,used,access,STAFF-LAN,,D-017,eth0,PP-A-19,Staff wired PC,D-017 WS15,N,
+SW-01,20,used,access,STAFF-LAN,,D-018,eth0,PP-A-20,Staff wired PC,D-018 WS16,N,
+SW-01,21,used,access,STAFF-LAN,,D-019,eth0,PP-A-21,Staff wired PC,D-019 WS17,N,
+SW-01,22,used,access,STAFF-LAN,,D-020,eth0,PP-A-22,Staff wired PC,D-020 WS18,N,
+SW-01,23,used,access,STAFF-LAN,,D-021a,eth0,PP-A-23,Staff wired PC,D-021a Meeting table,N,
+SW-01,24,used,access,STAFF-LAN,,D-021b,eth0,PP-A-24,Staff wired PC,D-021b Meeting table,N,
+SW-01,25,used,access,STAFF-LAN,,D-025,eth0,PP-B-01,Staff wired PC,D-025 Reception,N,
+SW-01,26,used,access,STAFF-LAN,,D-024,eth0,PP-B-02,Printer / MFP,D-024 MFP,N,
+SW-01,27,used,access,STAFF-LAN,,D-022,eth0,PP-B-03,Display / TV,D-022 Meeting TV,N,
+SW-01,28,used,access,STAFF-LAN,,D-023,eth0,PP-B-04,Display / TV,D-023 Focus room TV,N,
+SW-01,29,used,trunk,MGMT,"STAFF-WIFI,GUEST-WIFI",AP-01,eth0,PP-B-05,Wi-Fi AP (trunk),AP-01 Wi-Fi AP,Y,25.5
+SW-01,30,used,trunk,MGMT,"STAFF-WIFI,GUEST-WIFI",AP-02,eth0,PP-B-06,Wi-Fi AP (trunk),AP-02 Wi-Fi AP,Y,25.5
+SW-01,31,used,trunk,MGMT,"STAFF-WIFI,GUEST-WIFI",AP-03,eth0,PP-B-07,Wi-Fi AP (trunk),AP-03 Wi-Fi AP,Y,25.5
+SW-01,32,used,access,SECURITY,,CAM-01,eth0,PP-B-08,CCTV camera,CAM-01 CCTV camera,Y,12.95
+SW-01,33,used,access,SECURITY,,CAM-02,eth0,PP-B-09,CCTV camera,CAM-02 CCTV camera,Y,12.95
+SW-01,34,used,access,SECURITY,,CAM-03,eth0,PP-B-10,CCTV camera,CAM-03 CCTV camera,Y,12.95
+SW-01,35,used,access,SECURITY,,CAM-04,eth0,PP-B-11,CCTV camera,CAM-04 CCTV camera,Y,12.95
+SW-01,36,used,access,SECURITY,,DA-01,eth0,PP-B-12,Door access,DA-01 Door access,Y,12.95
+SW-01,37,used,access,SECURITY,,DA-02,eth0,PP-B-13,Door access,DA-02 Door access,Y,12.95
 SW-01,38,spare (shut down),access,UNUSED,,,,,,SPARE,N,
 SW-01,39,spare (shut down),access,UNUSED,,,,,,SPARE,N,
 SW-01,40,spare (shut down),access,UNUSED,,,,,,SPARE,N,

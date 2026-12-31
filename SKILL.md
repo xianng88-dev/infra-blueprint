@@ -8,9 +8,9 @@ license: Apache-2.0 (see LICENSE and NOTICE)
 
 Turn a floor plan into an IT infrastructure plan that a fit-out contractor, an M&E engineer and a network engineer can all work from:
 
-- **Four drawings:** a scaled floor plan (every data point, power point, AP, tray, rack and device), a physical network diagram (port to port), a logical L3 diagram (VLANs, subnets, gateways, DHCP, inter-VLAN policy), and a rack elevation with every switch and patch panel port drawn and coloured by VLAN.
+- **Five drawings:** a scaled floor plan (walls, doors, windows, every data point, power point, AP, tray, rack and device), a Wi-Fi coverage map, a physical network diagram (port to port), a logical L3 diagram (VLANs, subnets, gateways, DHCP, inter-VLAN policy), and a rack elevation with every switch and patch panel port drawn and coloured by VLAN.
 - **Network documentation:** a workbook covering VLANs, IP plan, IP assignments, every switch port, interconnects, patch panels, firewall policy, port map, BOM and warnings.
-- **The checks:** ports, PoE, UPS, cable lengths, IP pool sizes.
+- **The checks:** ports, PoE, UPS, cable lengths, IP pool sizes, and a design review of the doors, windows, server room and Wi-Fi placement.
 
 The heart of the skill is a single **plan file** (`plan.json`, schema in `references/plan-schema.md`). Everything is derived from it: the calculations, the floor plan drawing, the topology diagram and whatever you build in Figma or a canvas. Keep the plan file as the source of truth and re-render from it, rather than editing drawings by hand and letting them drift apart.
 
@@ -34,20 +34,21 @@ Ask one short, focused question only when a wrong guess would be expensive (for 
 
 - Use millimetres with the origin at the top-left corner of the tenancy; x increases to the right and y downwards.
 - Take dimensions from the labelled dimension strings on the drawing. Use the grid lines (A/B/C, 1/2/3) and the stated room areas to cross-check. If you have to scale something by eye, mark it `"scaled": true` and list it in `assumptions`. Never present an estimated dimension as measured.
-- Capture the perimeter, walls (existing vs new), doors (hinged vs sliding, and which way they open), structural columns, risers and shafts, and the lift lobby or corridor.
+- Read each door from the drawing. An arc is a swing door, two arcs a double door, a leaf parallel to the wall a sliding door, a plain gap an open doorway. Never draw every door as a swing door by default. If a scan is unclear, list it in `open_questions`.
+- Capture the perimeter, windows, walls (existing, new, glazed, fire-rated), doors (type, width, and which way they open), structural columns, risers and shafts, and the lift lobby or corridor.
 - Rotated scans and non-English annotations are common. Translate the labels you rely on and note the translation.
 
 ### 3. Space model
 
-Fill `rooms`, `walls`, `doors`, `columns` and `furniture` in the plan file. If the person gave a furniture layout, reproduce it faithfully. If not, propose one, following `references/planning-rules.md` (desk sizes, clearances, meeting table sizing) and say clearly that it is a proposal.
+Fill `rooms`, `walls`, `doors`, `columns` and `furniture` in the plan file. If the person gave a furniture layout, reproduce it faithfully. If not, propose one, following `references/planning-rules.md` (desk sizes, clearances, meeting table sizing) and say clearly that it is a proposal. Choose doors, walls and windows from `references/design-standards.md`, section 1.
 
 ### 4. Physical IT plan
 
-Read `references/planning-rules.md` before this stage. It holds the sizing rules and the reasons behind them. In short:
+Read `references/planning-rules.md` (sizing) and `references/design-standards.md` (server room and AP placement) before this stage. In short:
 
-- **Server or comms room**: place it near the building riser, away from water and the facade, lockable, with its own A/C and a dedicated power circuit. If space is tight, a lockable wall cabinet is an option, but say what it costs in security and cooling.
+- **Server or comms room**: door on a main walkway, never through another room; near the building riser, away from water and the facade; raised floor with a ramp, separate data and power trunking, two or more A/C units, fire-rated walls, access reader, camera and sensors. If space is tight, a lockable wall cabinet is an option, but say what it costs in security and cooling.
 - **Points**: data and power at every workstation, desk, meeting table, TV or display, printer and AP, plus CCTV and door-access devices. Give every point an ID; these IDs become labels on the drawing and the patch panel.
-- **Wi-Fi**: size by area and by people, place APs centrally in the zones they serve, away from metal and thick walls, and check the coverage radius against the plan.
+- **Wi-Fi**: size by area and by people, stagger APs 8 m or more apart in the zones they serve, away from walls and metal, then check `wifi.svg` and move them until the whole working area is covered.
 - **Containment**: route ceiling trays from the rack to every zone; drops to points; keep every horizontal run under 90 m.
 - **Active equipment and power**: ISP termination, firewall, core, edge and PoE switches, patch panels, UPS, NVR; circuits for the server room and the IT points.
 
@@ -70,11 +71,12 @@ Run everything in one go:
 python scripts/build.py plan.json --out out/
 ```
 
-This runs four scripts:
+This runs five scripts:
 
 - **`calc.py`** writes `report.md` (counts, VLAN/IP table, switch ports versus demand with 20% spare, PoE budget, UPS sizing, cable runs, circuits, warnings), `portmap.csv` and `bom.csv`.
 - **`netdoc.py`** writes the network documentation: `network-docs.xlsx` (when openpyxl is installed) and the same tables as CSV in `out/netdoc/`. The tabs are VLANs, IP Assignments, Switch Ports, Interconnects, Patch Panels, Firewall Policy, Port Map, BOM and Warnings.
-- **`render_svg.py`** writes the four drawings (next stage).
+- **`render_svg.py`** writes the five drawings (next stage).
+- **`design.py`** reviews doors, windows, the server room and AP placement against `references/design-standards.md`. Fix what it lists. If the building makes a rule impossible, ask the person, then record it under `exceptions` with the reason; never add an exception just to clear the list.
 - **`check.py`** looks for contradictions: overlapping VLANs, a gateway or static address inside a DHCP pool, duplicate IPs or IDs, a port used twice, a device with no port. An error here stops the build; fix the plan rather than handing over the drawings.
 
 Read the warnings first: switch ports short, PoE over 80%, UPS too small, a cable run near or over 90 m, a DHCP pool smaller than the estimated demand, a VLAN that doesn't fit, or a device on an undefined VLAN. Fix the plan (add a switch, widen a VLAN, move the rack) and run it again. Never hand over a plan with unresolved red flags without calling them out.
@@ -88,10 +90,11 @@ Where the session has a Sheets artifact type and the person hasn't asked for Exc
 | File | Drawing |
 |---|---|
 | `floorplan.svg` | Scaled layout with legend and counts, equipment schedule, notes |
+| `wifi.svg` | Predicted 5 GHz signal over the floor plan, with coverage, roaming and AP spacing. An estimate: say so, and recommend a site survey |
 | `physical-network.svg` | ISP → load balancer → firewall → core → access switches, with the port number at **both ends** of every link, media/speed, management IPs, and endpoint groups with their port ranges and VLANs |
 | `logical.svg` | L3 view: firewall as the gateway, one card per VLAN (subnet, mask, gateway, DHCP range, static range, members), and the inter-VLAN policy matrix |
 | `rack.svg` | Elevation of each rack, U by U, plus the front panel of every switch and patch panel drawn port by port, coloured by VLAN; trunks, uplinks and spares marked |
-| `preview.html` | All four on one page |
+| `preview.html` | All five on one page |
 
 All geometry is snapped to whole pixels, so walls, ticks and dimension lines line up exactly when imported into Figma or Illustrator.
 
@@ -99,8 +102,8 @@ Then build it in the person's design tool. Check which tools this session actual
 
 | Available | Do this |
 |---|---|
-| Figma connector (`use_figma`) | Create the file and build editable layers from `plan.json`: one frame per drawing (floor plan, physical network, logical network, rack elevation). |
-| Claude design canvas (the Design artifact type) | Create a canvas with four artboards, one per drawing. |
+| Figma connector (`use_figma`) | Create the file and build editable layers from `plan.json`: one frame per drawing (floor plan, Wi-Fi coverage, physical network, logical network, rack elevation). |
+| Claude design canvas (the Design artifact type) | Create a canvas with five artboards, one per drawing. |
 | Neither, or the tool is blocked (plan limits, network policy) | Hand over the SVGs; they import as editable layers when dragged into Figma, Visio, draw.io or Illustrator. |
 
 Use the same symbols and colours everywhere (`references/symbols.md`), so that a drawing made in Figma matches one made on the canvas.
@@ -110,6 +113,7 @@ Each drawing carries a small "Made with Infra Blueprint" credit at the bottom ri
 ### 8. Check before you hand over
 
 - Render the SVG to PNG and look at it: labels overlapping symbols, symbols on top of walls, text cut off, wrong colours.
+- Look at the plan as an architect would: can every door open, can people walk past, is the server room reached from a walkway?
 - The legend counts must equal the counts in `report.md`.
 - Every used switch port in the workbook appears on the rack front panel in its VLAN colour, and every interconnect shows the same ports on the physical network diagram.
 - No two VLANs overlap, every gateway is `.1` (or `.254` where chosen), and every DHCP pool starts at `.100`.
@@ -119,7 +123,7 @@ Each drawing carries a small "Made with Infra Blueprint" credit at the bottom ri
 
 ### 9. Hand over
 
-Give the person the four drawings (link or files), the network documentation workbook or Sheet, the report and the BOM, a short list of what you assumed, and the questions for the landlord, M&E contractor or fire consultant. Keep the reply short; the files carry the detail.
+Give the person the five drawings (link or files), the network documentation workbook or Sheet, the report and the BOM, a short list of what you assumed, and the questions for the landlord, M&E contractor or fire consultant. Keep the reply short; the files carry the detail.
 
 ## Revising a plan
 

@@ -24,23 +24,31 @@ One JSON file describes the whole site. Units are **millimetres**. The origin is
     { "id": "R-SVR", "name": "Server Room", "type": "server", "rect": [0,10000,2400,2500] },
     { "id": "R-MR1", "name": "Meeting Room 1", "type": "meeting", "rect": [16000,0,6000,4500], "seats": 8,
       "label_at": "top" }   // optional: "top" (default) | "bottom" | [x, y] to keep the label off furniture
+    // server room extras: "raised_floor_mm": 150, "ramp": { "rect": [2550,10500,1100,1800], "up": "down" },
+    //                     "fire_suppression": "clean-agent extinguisher"
   ],
 
   "walls": [
-    // kind: existing | new.  thickness defaults: existing 200, new 100
+    // kind: existing | new | glass | rated (full-height, fire-rated).  thickness defaults: 200, 100, 100, 150
+    // draw walls straight through; doors and windows cut their own gap
     { "from": [0,4500], "to": [7000,4500], "kind": "new" }
   ],
 
   "doors": [
-    // kind: hinged | sliding.  wall: "h" (door in a horizontal wall) or "v".
-    // swing: hinged -> which side it opens to: "up" | "down" | "left" | "right"; sliding -> direction of travel
+    // "at" is the left end (wall "h") or top end (wall "v") of the opening.
+    // kind: hinged | double | sliding | double_sliding | opening (no door).  Copy the source drawing; don't default to hinged.
+    // hinged, double: "swing" = side it opens to (up | down | left | right); "hinge" = start (default) | end
+    // sliding:        "swing" = direction it slides open; "side" = side of the wall it runs on; "automatic": true for a powered door
+    { "id": "DR-02", "at": [1000,4000], "width": 1000, "wall": "h", "kind": "sliding", "swing": "right", "side": "up" },
     { "at": [5000,4500], "width": 900, "wall": "h", "kind": "hinged", "swing": "down" }
   ],
+
+  "windows": [ { "id": "W-01", "at": [900,0], "width": 2200, "wall": "h" } ],   // on the outside wall only
 
   "columns": [ { "rect": [7800,3000,600,600] } ],
 
   "furniture": [
-    // type: desk | table | round_table | chair | cabinet | sofa | tv | printer | counter | other
+    // type: desk | table | round_table | chair | cabinet | sofa | tv | printer | counter | panel (electrical board) | reserved (future rack) | other
     { "type": "desk", "rect": [8000,6000,1400,700], "label": "WS1" },
     { "type": "tv", "rect": [21900,1200,100,1600] }
   ],
@@ -56,8 +64,12 @@ One JSON file describes the whole site. Units are **millimetres**. The origin is
     "aps":      [ { "id": "AP-01", "at": [11000,7000], "model": "verify", "poe_w": 25.5 } ],   // trunk: MGMT native + Wi-Fi VLANs tagged
     "cameras":  [ { "id": "CAM-01", "at": [500,13500], "model": "verify", "poe_w": 12.95 } ],  // SECURITY
     "access":   [ { "id": "DA-01", "at": [5200,13900], "model": "verify", "poe_w": 12.95 } ],  // SECURITY
-    "racks":    [ { "id": "RACK-01", "rect": [300,10300,600,1000], "size_u": 42 } ],
-    "trays":    [ { "path": [[1100,10000],[1100,4300],[21000,4300]], "kind": "ceiling" } ],
+    "racks":    [ { "id": "RACK-01", "rect": [300,10300,600,1000], "size_u": 42, "front": "down" } ],   // front: up | down | left | right
+    // trays: kind ceiling | underfloor | floor | trunking; service data | power, always separate runs
+    "trays":    [ { "path": [[1100,10000],[1100,4300],[21000,4300]], "kind": "ceiling", "service": "data" } ],
+    "cooling":  [ { "id": "AC-01", "rect": [250,13720,950,250], "kw": 3.5, "role": "duty", "model": "verify" } ],   // two or more
+    "sensors":  [ { "id": "SMK-01", "type": "smoke", "at": [2050,12400] } ],   // smoke | temp | leak | extinguisher
+    "wifi":     { "target_dbm": -67, "min_spacing_m": 8 },   // optional: change the Wi-Fi targets
     "equipment": [
       // type: isp | load_balancer | firewall | router | core_switch | edge_switch | poe_switch | patch_panel | ups | pdu |
       //       nvr | cctv_nas | access_controller | server | hypervisor | nas | other
@@ -91,6 +103,8 @@ One JSON file describes the whole site. Units are **millimetres**. The origin is
     ],
     "wan":   [ { "name": "SD-WAN to HQ", "type": "IPsec over internet" } ]
   },
+
+  "exceptions": [ { "rule": "SR-03", "reason": "why this design rule does not apply here" } ],   // optional
 
   "assumptions": [ "Ceiling height 2.7 m (not on drawing)" ],
   "open_questions": [ "Confirm the building riser location with the landlord" ],

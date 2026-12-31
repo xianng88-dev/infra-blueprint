@@ -2,6 +2,8 @@
 
 These are sensible defaults for a small or medium office (5–200 seats). They come from common practice in ISO/IEC 11801, ANSI/TIA-568, TIA-569 (pathways and spaces), TIA-606 (labelling) and BICSI guidance. They are starting points, not law: local electrical and fire codes, the landlord's rules and the company's own standards win. Tell the person to confirm them with their contractor.
 
+Doors, windows, the server room layout and AP placement have their own checked rules in `design-standards.md`. Read both.
+
 ## Contents
 1. Space and furniture defaults
 2. Server / comms room
@@ -29,14 +31,15 @@ Allow about 700–800 mm of table edge per seat.
 
 **Where to put it (best first):** next to the building riser or where the ISP fibre enters; an internal room with no exterior window; not under wet areas such as toilets or pantries; not on a facade that gets the afternoon sun.
 
-**Size:** one 42U rack with 1000 mm clear in front and 600 mm behind needs about 2.4 × 2.5 m. Add 0.8 m of width for each extra rack.
+**Size:** one 42U rack with 1000 mm clear in front and 600 mm behind needs about 2.4 × 2.5 m. Allow about 4 × 3.5 m with a raised-floor ramp, two A/C units and space for a second rack. Add 0.8 m of width for each extra rack.
 
 **Must have:**
+- A door on a main walkway, never through a pantry, office or store.
 - A lockable door with access control (log who goes in). If the room has a glass wall, frost it.
 - Dedicated cooling: two split units (duty and standby) running 24/7, sized to the heat load (watts in ≈ watts of heat). A room that relies on office A/C overheats at night and over weekends.
-- A dedicated power circuit to the UPS input, plus a separate circuit for the A/C.
+- A dedicated power circuit to the UPS input, plus a separate circuit and breaker for each A/C unit.
 - No water pipes overhead; a smoke detector; ideally a temperature and humidity sensor reporting into monitoring.
-- A raised floor or overhead tray into the rack. If part of the floor is lowered or raised, mark the step and ramp.
+- A raised floor with a ramp, and separate data and power trunking into the rack.
 
 **If there is no room:** a lockable, ventilated wall cabinet (9–18U) with a fan kit, mounted where heat can escape. Say what that costs: weaker physical security and cooling.
 
@@ -59,7 +62,7 @@ Group a workstation's data and power into one floor box or desk-mounted module (
 
 - **Coverage:** for Wi-Fi 6/6E/7 in an office with partitions, plan one AP per 100–150 m² or per 25–35 active users, whichever needs more. Open-plan, low-density offices can stretch to about 200 m².
 - **Placement:** ceiling-mounted, near the centre of the area it serves, not above metal ceiling tiles, not inside cabinets, and not right next to the rack. Give meeting rooms and boardrooms their own AP when more than 8 people use them.
-- **Effective radius:** draw a 7–10 m planning circle around each AP and check the coverage has no gaps. Walls cost signal: plasterboard a little, brick or concrete a lot, glass with metal film a lot.
+- **Effective radius:** check the predicted signal in `wifi.svg`; it should have no gaps, and APs should be 8 m or more apart. Walls cost signal: plasterboard a little, brick or concrete a lot, glass with metal film a lot.
 - **Channels (5 GHz):** reuse 20/40 MHz channels across neighbouring APs, and use 80 MHz only where there are few APs and little interference from neighbours. Enable DFS if the region allows it. Avoid one AP covering a whole floor at high power: clients then cling to a far AP. Use lower transmit power, more APs, and a minimum RSSI or roaming threshold.
 - **Survey:** before going live, run a post-installation walk survey (or at least a speed and roaming test). A predictive plan is not proof.
 
@@ -81,7 +84,7 @@ Group a workstation's data and power into one floor box or desk-mounted module (
 
 - **UPS size:** add up the rack load in watts, divide by the UPS power factor (0.9 for modern online UPS units), then add 25% headroom. That gives the minimum VA. Include PoE switches at their PoE load plus the base load.
 - **Runtime:** a typical office target is 10–15 minutes of rack runtime to ride out short outages and allow a clean shutdown. Longer runtimes need external battery packs or a generator feed.
-- **Circuits (requirements to give the electrician):** a dedicated circuit for the UPS input; a separate one for server-room A/C; desk power on ring or radial circuits spread so that no circuit carries more than about 8–10 workstations; a dedicated outlet for a large MFP.
+- **Circuits (requirements to give the electrician):** a dedicated circuit for the UPS input; a separate one for each server-room A/C unit; desk power on ring or radial circuits spread so that no circuit carries more than about 8–10 workstations; a dedicated outlet for a large MFP.
 - **Earthing:** bond the rack and tray to the building earth.
 
 ## 8. CCTV and door access

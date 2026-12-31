@@ -7,7 +7,7 @@
 [![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/xianng88-dev/infra-blueprint)](https://github.com/xianng88-dev/infra-blueprint/stargazers)
 
-![Demo: a floor plan becomes four drawings](docs/demo.gif)
+![Demo: a floor plan becomes five drawings](docs/demo.gif)
 
 Give Claude a floor plan and a headcount. You get data and power points, Wi-Fi, cable trays, racks, PoE and UPS sizing, CCTV and door access, plus the network itself: VLANs, a 10.x IP plan, every switch port and the firewall policy. The fit-out contractor, the electrician and the network engineer can all work from the same plan.
 
@@ -29,6 +29,8 @@ You need Python 3.8 or later. `openpyxl` is optional, for the Excel workbook. Fi
 
 ![Floor plan](docs/floorplan.png)
 
+![Wi-Fi coverage](docs/wifi.png)
+
 | Physical network (port to port) | Logical network (L3) |
 |---|---|
 | ![Physical network](docs/physical-network.png) | ![Logical network](docs/logical.png) |
@@ -41,7 +43,8 @@ From one conversation with Claude:
 
 | Output | What it is |
 |---|---|
-| `floorplan.svg` | Scaled layout: rooms, walls, doors, furniture, every data and power point (with IDs), APs, cameras, door readers, rack, cable trays, dimensions, a legend **with counts**, the equipment schedule, notes |
+| `floorplan.svg` | Scaled layout: rooms, walls, windows, swing and sliding doors, furniture, server room with raised floor and A/C, every data and power point (with IDs), APs, cameras, door readers, rack, cable trays, dimensions, a legend **with counts**, the equipment schedule, notes |
+| `wifi.svg` | Predicted 5 GHz signal across the floor, with coverage, roaming and AP spacing |
 | `physical-network.svg` | ISP → load balancer → firewall → core → access switches, with the **port number at both ends of every link**, media/speed, management IPs, and endpoint groups with port ranges and VLANs |
 | `logical.svg` | L3 view: firewall as gateway, one card per VLAN (subnet, mask, gateway, DHCP range, static range, members), plus the inter-VLAN **policy matrix** |
 | `rack.svg` | Rack elevation U by U, plus every switch and patch panel **front panel drawn port by port**, coloured by VLAN; trunks, uplinks and spares marked |
@@ -50,6 +53,16 @@ From one conversation with Claude:
 | Figma file / Claude canvas / Claude Sheet | The same drawings and documentation as editable layers or a shared sheet, when those tools are connected |
 
 The SVGs snap every coordinate to a whole pixel, so walls, ticks and dimension lines line up exactly when you drag them into Figma, Visio, draw.io, Illustrator or Inkscape.
+
+## Built-in design review
+
+Every build checks the layout against common practice and lists what to fix:
+
+- **Doors and windows:** right type and width, open the right way, hit nothing, windows on outside walls
+- **Server room:** entered from a main walkway, raised floor and ramp, two A/C units that can each carry the load, rack clearances, separate data and power trunking, fire-rated walls, sensors, access control and camera
+- **Wi-Fi:** coverage at −67 dBm, APs not too close together, people per AP
+
+The rules, the reasons and the standards behind them (TIA-569, TIA-942, BICSI, ASHRAE and others) are in [`references/design-standards.md`](references/design-standards.md). If your building can't meet one, record the reason and the report shows it as accepted.
 
 ## Built-in network standard (override anything)
 
@@ -77,7 +90,7 @@ Full rules: `references/logical-network.md`.
 2. **Read the plan** into a millimetre coordinate model, keeping measured and estimated dimensions apart.
 3. **Plan the physical IT layer** using built-in rules: outlets per position, AP density and placement, server room requirements, tray routing, the 90 m link limit, PoE and UPS sizing (`references/planning-rules.md`).
 4. **Plan the logical network**: VLANs, subnets, uplinks, port map (`references/logical-network.md`).
-5. **Build** with `scripts/build.py`: checks, network documentation and the four drawings. Fix any shortfall it flags and run it again.
+5. **Build** with `scripts/build.py`: checks, design review, network documentation and the five drawings. Fix any shortfall it flags and run it again.
 6. **Draw it in your tool:** Figma or a Claude canvas (Claude asks which you prefer), and the documentation as a Claude Sheet or Excel workbook.
 7. **Check and hand over** the drawings, report, port map, BOM, assumptions and the questions for your landlord or M&E contractor.
 
@@ -132,15 +145,17 @@ infra-blueprint/
 ├── references/
 │   ├── plan-schema.md         # plan.json format
 │   ├── planning-rules.md      # physical layer rules (outlets, Wi-Fi, server room, cabling, PoE, UPS, CCTV, labelling)
+│   ├── design-standards.md    # doors, windows, server room and Wi-Fi rules, with standards
 │   ├── logical-network.md     # VLAN/IP standard, port rules, trunks, inter-VLAN policy
 │   ├── symbols.md             # colours and symbols used in every renderer
 │   └── renderers.md           # Figma, Claude canvas, SVG
 ├── scripts/
-│   ├── build.py               # one command: calc + netdoc + render + check
+│   ├── build.py               # one command: calc + netdoc + render + design + check
 │   ├── netlib.py              # VLAN/IP planner, static IPs, switch ports, interconnects, patch panels, policy
 │   ├── calc.py                # counts, ports, PoE, UPS, cable, pool sizing, BOM, warnings
 │   ├── netdoc.py              # network documentation workbook + CSVs
 │   ├── render_svg.py          # floor plan, physical network, logical L3, rack with port detail
+│   ├── design.py              # design review and Wi-Fi estimate
 │   └── check.py               # stops the build if VLANs, IPs or ports contradict each other
 ├── assets/example-plan.json   # complete worked example
 ├── tests/                     # run with: python -m unittest discover -s tests

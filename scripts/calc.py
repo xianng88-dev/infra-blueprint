@@ -10,6 +10,7 @@ import argparse, csv, json, math, os, sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import design  # noqa: E402
 import netlib  # noqa: E402
 
 DEFAULT_POWER_W = {"isp": 15, "firewall": 60, "router": 40, "load_balancer": 25, "core_switch": 120,
@@ -128,18 +129,22 @@ def analyse(plan):
                         "switch_port": r.get("port", ""), "mode": r.get("mode", ""), "poe": r.get("poe", ""),
                         "est_length_m": L})
     pts = it.get("points", [])
-    counts = OrderedCounts = {
+    findings = design.review(plan, rack_w)
+    if any(not f["exception"] for f in findings):
+        warnings.append(f'Design review: {sum(not f["exception"] for f in findings)} finding(s) to fix (see the design review in report.md)')
+    counts = {
         "Data outlets": sum(int(p.get("qty", 1)) for p in pts if p.get("type") in ("data", "combo")),
         "Power outlets": sum(int(p.get("qty", 1)) for p in pts if p.get("type") in ("power", "combo")),
         "Wi-Fi APs": len(it.get("aps", [])), "CCTV cameras": len(it.get("cameras", [])),
-        "Door access readers": len(it.get("access", [])), "Racks": len(racks),
+        "Door access readers": len(it.get("access", [])), "Racks": len(racks), "Cooling units": len(it.get("cooling", [])),
         "Switches": len(switches), "Horizontal cable runs": len(eps), "VLANs (routed)": sum(1 for v in vlans if v.get("subnet")),
     }
     return dict(plan=plan, vlans=vlans, rows=rows, inter=inter, patch=patch, ips=ips, warnings=warnings, info=info,
                 counts=counts, need=need, need_spare=need_spare, usable=usable, poe_need=poe_need, poe_budget=poe_budget,
                 rack_w=rack_w, ups_need=ups_need, ups_have=ups_have, portmap=portmap,
                 cable_total=round(sum(lengths)), cable_max=max(lengths) if lengths else 0, rack_id=rk["id"] if rk else "",
-                demand=dem, n_rack_devices=len(rds))
+                demand=dem, n_rack_devices=len(rds), design=findings,
+                wifi=design.wifi_summary(plan) if it.get("aps") else None, cooling_need=design.cooling_need_kw(plan, rack_w))
 
 
 def bom_rows(a):
@@ -150,6 +155,13 @@ def bom_rows(a):
     for kind, key in (("ap", "aps"), ("camera", "cameras"), ("access_reader", "access")):
         for d in it.get(key, []):
             bom[(kind, d.get("model", "verify"))] += 1
+    for c in it.get("cooling", []):
+        bom[("server room cooling", f'{c.get("kw", "?")} kW, {c.get("model", "verify")}')] += 1
+    for s in it.get("sensors", []):
+        bom[("sensor / safety", {"temp": "temperature and humidity sensor", "smoke": "smoke detector", "leak": "water leak sensor", "extinguisher": "clean-agent or CO2 extinguisher"}.get(s["type"], s["type"]))] += 1
+    for r in plan.get("rooms", []):
+        if r.get("raised_floor_mm") and "rect" in r:
+            bom[("raised floor (m2)", f'{r["raised_floor_mm"]} mm, anti-static, {r["name"]}')] += math.ceil(r["rect"][2] * r["rect"][3] / 1e6)
     for r in it.get("racks", []):
         bom[("rack", f'{r.get("size_u", 42)}U floor-standing rack')] += 1
     rows = [[k, m, q] for (k, m), q in sorted(bom.items())]
@@ -181,6 +193,16 @@ def write(a, out):
           "## UPS", "", f'- Rack load incl. PoE **{a["rack_w"]:.0f} W** · Minimum UPS **{a["ups_need"]} VA** (PF {UPS_PF}, +25%) · Planned **{a["ups_have"]:.0f} VA**', "",
           "## Cabling", "", f'- Runs to {a["rack_id"] or "rack"}: **{a["counts"]["Horizontal cable runs"]}** · Estimated total **{a["cable_total"]} m** · Longest **{a["cable_max"]} m** (limit 90 m)', ""]
     it = a["plan"].get("it", {})
+    if it.get("cooling"):
+        L += ["## Server room cooling", "", f'- One unit must carry **{a["cooling_need"]} kW** alone (rack load + UPS losses + 100 W/m² for the room, +20%)'] + \
+             [f'- {c["id"]}: {c.get("kw", "?")} kW, {c.get("role", "")}' for c in it["cooling"]] + [""]
+    if a["wifi"]:
+        w = a["wifi"]
+        L += ["## Wi-Fi (5 GHz estimate, not a survey)", "", f'- **{w["coverage"]:.0%}** of the working area at {w["target"]} dBm or better · weakest spot about {w["weakest"]} dBm',
+              f'- **{w["roaming"]:.0%}** also hears a second AP at {w["roam"]} dBm or better, for roaming' +
+              (f' · closest two APs are {w["closest_m"]} m apart' if w["closest_m"] else ""), ""]
+    L += ["## Design review", ""] + ([f'- {"Accepted" if f["exception"] else "⚠ Fix"} · {f["rule"]} · {f["item"]}: {f["finding"]}. {f["exception"] or f["fix"]}.' for f in a["design"]] or
+                                     ["- No findings against `references/design-standards.md`"]) + [""]
     if it.get("circuits"):
         L += ["## Power circuits (requirements for the electrician)", "", "| Circuit | Purpose | Rating | Dedicated |", "|---|---|---|---|"]
         L += [f'| {c["id"]} | {c.get("purpose", "")} | {c.get("amps", "")} A | {"Yes" if c.get("dedicated") else "No"} |' for c in it["circuits"]] + [""]
@@ -191,7 +213,7 @@ def write(a, out):
             L += [f"## {title}", ""] + [f"- {x}" for x in arr] + [""]
     with open(os.path.join(out, "report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
-    summary = {k: a[k] for k in ("counts", "need", "usable", "poe_need", "poe_budget", "ups_need", "ups_have", "cable_total", "warnings")}
+    summary = {k: a[k] for k in ("counts", "need", "usable", "poe_need", "poe_budget", "ups_need", "ups_have", "cable_total", "warnings", "design", "wifi", "cooling_need")}
     with open(os.path.join(out, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, ensure_ascii=False)
     return summary

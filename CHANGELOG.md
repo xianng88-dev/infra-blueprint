@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+**Added**
+- Design review (`design.py`): checks doors, windows, the server room and Wi-Fi AP placement against common practice, with reasons and standards in `references/design-standards.md`. Findings can be accepted with a recorded reason
+- Wi-Fi coverage drawing (`wifi.svg`): predicted 5 GHz signal, roaming and AP spacing
+- Door types: double, double sliding and open doorway, plus hinge side and slide side
+- Windows, glazed partitions and fire-rated walls
+- Server room: raised floor, ramp, A/C units with sizing, sensors, and separate data and power trunking
+
+**Changed**
+- Doors, windows and walls are drawn the way architects draw them. The outside wall has its true thickness, outside the room dimensions
+- The sample office is redesigned. The old one broke 26 of the new rules, including a server room entered through the pantry
+- Notes moved under the floor plan
+
+Plans made for 0.2 still build, but expect new design findings.
+
 ## 0.2.1
 **Fixed**
 - `"gateway": "high"` put the gateway of a /23 inside its own DHCP pool. It now uses the last usable address of the block (for example `10.x.41.254`). **If you built a plan with this option in 0.2.0, build it again before you use it.**

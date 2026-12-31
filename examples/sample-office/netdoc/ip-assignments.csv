@@ -14,9 +14,10 @@ UPS-01,ups,MGMT,10,10.99.10.90,255.255.255.0,10.99.10.1,management,static
 AP-01,ap,MGMT,10,10.99.10.50,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
 AP-02,ap,MGMT,10,10.99.10.51,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
 AP-03,ap,MGMT,10,10.99.10.52,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
-AP-04,ap,MGMT,10,10.99.10.53,255.255.255.0,10.99.10.1,AP management (static or DHCP reservation),static
 CAM-01,camera,SECURITY,30,10.99.30.30,255.255.255.0,10.99.30.1,camera (static or DHCP reservation),static
 CAM-02,camera,SECURITY,30,10.99.30.31,255.255.255.0,10.99.30.1,camera (static or DHCP reservation),static
 CAM-03,camera,SECURITY,30,10.99.30.32,255.255.255.0,10.99.30.1,camera (static or DHCP reservation),static
-D-016 Meeting TV,tv,STAFF-LAN,40,10.99.40.50,255.255.254.0,10.99.40.1,DHCP reservation,static
-D-017 MFP,printer,STAFF-LAN,40,10.99.40.20,255.255.254.0,10.99.40.1,DHCP reservation,static
+CAM-04,camera,SECURITY,30,10.99.30.33,255.255.255.0,10.99.30.1,camera (static or DHCP reservation),static
+D-022 Meeting TV,tv,STAFF-LAN,40,10.99.40.50,255.255.254.0,10.99.40.1,DHCP reservation,static
+D-023 Focus room TV,tv,STAFF-LAN,40,10.99.40.51,255.255.254.0,10.99.40.1,DHCP reservation,static
+D-024 MFP,printer,STAFF-LAN,40,10.99.40.20,255.255.254.0,10.99.40.1,DHCP reservation,static

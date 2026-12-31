@@ -25,6 +25,7 @@ For a bug fix, add a test that fails without it. For a large change, open an iss
 | Outlet, Wi-Fi, rack and cabling rules | `references/planning-rules.md` |
 | VLAN and IP defaults | `scripts/netlib.py` and `references/logical-network.md`, together |
 | Drawings | `scripts/render_svg.py` and `references/symbols.md` |
+| Door, server room and Wi-Fi rules | `scripts/design.py` and `references/design-standards.md`, together |
 | Consistency checks | `scripts/check.py` |
 
 If you cite a standard, name it and paraphrase it. Don't paste text from ISO, IEC or TIA documents.

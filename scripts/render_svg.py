@@ -6,16 +6,16 @@ Usage: python render_svg.py plan.json --out out/ [--width 1640]
 Writes:
   floorplan.svg  scaled layout: rooms, walls, doors, furniture, IT symbols, dimensions,
                  legend with counts, equipment schedule, notes
-  logical.svg    topology (ISP -> firewall -> switches -> endpoint groups) + VLAN table
-  rack.svg       rack elevation(s), one column per rack, U by U
-  preview.html   all three on one page
+  wifi.svg       predicted Wi-Fi signal over the same floor plan
+  physical-network.svg, logical.svg, rack.svg
+  preview.html   all of them on one page
 
 Every coordinate is snapped to a whole pixel so lines that meet line up exactly when the
 SVG is imported into Figma, Visio, draw.io, Illustrator or Inkscape. Standard library only.
 """
-import argparse, html, json, math, os, sys
+import argparse, html, json, math, os, sys, textwrap
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import netlib, calc  # noqa: E402
+import calc, design, netlib  # noqa: E402
 from collections import Counter, OrderedDict, defaultdict
 
 C = {  # keep in sync with references/symbols.md
@@ -23,12 +23,14 @@ C = {  # keep in sync with references/symbols.md
     "data": "#D31900", "power": "#15803D", "ap": "#0F766E", "cam": "#B45309", "access": "#7C3AED",
     "rack": "#7A4FD0", "tray_f": "#CFFAFE", "tray_s": "#0E7490", "dim": "#6B7280",
     "text": "#1F2328", "muted": "#4B5563", "bg": "#F7F7F5", "panel": "#FFFFFF", "line": "#E5E7EB",
+    "rated": "#7F1D1D", "glass": "#0EA5E9", "power_tray_f": "#FEF3C7", "power_tray_s": "#B45309", "cool": "#0369A1", "floor": "#C4B5E8",
 }
 ROOM_FILL = {"office": "#E6EEFB", "meeting": "#FDF0E1", "boardroom": "#FDF0E1", "open": "#F1F5EE",
              "server": "#EDE7F6", "pantry": "#FFF6DA", "store": "#F3F4F6", "print": "#F3F4F6",
              "reception": "#F1F5EE", "corridor": "#ECEBE6", "other": "#F3F4F6"}
 ROOM_TEXT = {"office": "#1E3A8A", "meeting": "#9A4F0B", "boardroom": "#9A4F0B", "open": "#2F5D3A",
              "server": "#5B34B0", "pantry": "#8A5A00", "reception": "#2F5D3A"}
+SENSOR = {"smoke": ("S", "#B91C1C"), "temp": ("T", "#0369A1"), "leak": ("L", "#0369A1"), "extinguisher": ("FE", "#B91C1C")}
 FONT = "Inter, 'Helvetica Neue', Arial, sans-serif"
 
 CREDIT = "Made with Infra Blueprint by Alvin Ng (Ng Hong Xian) · github.com/xianng88-dev/infra-blueprint"
@@ -85,7 +87,75 @@ def rect(x, y, w, h, fill="none", stroke=None, sw=1, rx=0, name=None, svg=None, 
 
 
 # ------------------------------------------------------------------ floor plan
-def floorplan(plan, out, W=1640):
+def openings(svg, plan, X, Y, L):
+    """Doors and windows, drawn the way architects draw them. Returns svg strings."""
+    items = []
+    t_out, t_in = max(5, L(200)), max(3, L(100))
+    for d in plan.get("windows", []) + plan.get("doors", []):
+        is_window = d in plan.get("windows", [])
+        kind = "window" if is_window else d.get("kind", "hinged")
+        (x1, y1), _ = design.span(d)
+        h = d.get("wall") == "h"
+        px, py, n = X(x1), Y(y1), L(d.get("width", 900))
+        if design.on_perimeter(plan, d):  # the outside wall is drawn outside the boundary line
+            out_side = next((k for k, v in design.sides(plan, d).items() if v == "outside"), "down")
+            lo, hi = (-t_out, 0) if out_side in ("up", "left") else (0, t_out)
+        else:
+            th = next((max(3, L(w.get("thickness", 150 if w.get("kind") == "rated" else 100))) for w in plan.get("walls", [])
+                       if design.on_line((w["from"], w["to"]), (x1, y1))), t_in)
+            lo, hi = -(th // 2), th - th // 2
+        P = lambda u, v: (px + u, py + v) if h else (px + v, py + u)
+        def box(u1, v1, u2, v2, fill, stroke=None, sw=1, dash=None):
+            (ax, ay), (bx, by) = P(min(u1, u2), min(v1, v2)), P(max(u1, u2), max(v1, v2))
+            return rect(ax, ay, bx - ax, by - ay, fill, stroke, sw, dash=dash)
+        nm = d.get("id") or f"{kind} {x1:.0f},{y1:.0f}"
+        g = [box(0, lo - 1, n, hi + 1, "#FFFFFF")]
+        if is_window:
+            g = [box(0, lo, n, hi, "#FFFFFF", C["wall"], 1), box(0, (lo + hi) // 2 - 1, n, (lo + hi) // 2 + 1, C["glass"])]
+        elif kind == "opening":
+            g += [box(0, lo, n, lo + 1, "none", C["door"], 1, "4 3"), box(0, hi - 1, n, hi, "none", C["door"], 1, "4 3")]
+        elif kind in ("sliding", "double_sliding"):
+            sg = 1 if d.get("side", "down" if h else "right") in ("down", "right") else -1
+            v0 = hi + 1 if sg > 0 else lo - 5
+            back = d.get("swing") in ("left", "up")
+            for u, w, dr in ([(0, n, -1 if back else 1)] if kind == "sliding" else [(0, n // 2, -1), (n - n // 2, n // 2, 1)]):
+                g.append(box(u, v0, u + w, v0 + 4, C["door"]))                                         # leaf, closed
+                g.append(box(u + dr * w, v0, u + dr * w + w, v0 + 4, "#FFFFFF", C["door"], 1, "3 2"))  # leaf, parked open
+                va = v0 + (10 if sg > 0 else -6)
+                tip, tail = (u + w - 2, u + 4) if dr > 0 else (u + 2, u + w - 4)
+                (ax, ay), (bx, by) = P(tail, va), P(tip, va)
+                g.append(f'<line x1="{ax}" y1="{ay}" x2="{bx}" y2="{by}" stroke="{C["door"]}" stroke-width="1.2"/>')
+                pts = " ".join("%d,%d" % P(*q) for q in ((tip, va), (tip - 6 * dr, va - 3), (tip - 6 * dr, va + 3)))
+                g.append(f'<polygon points="{pts}" fill="{C["door"]}"/>')
+        else:  # hinged leaf or a pair: solid leaf at 90 degrees plus its swing
+            sg = 1 if d.get("swing", "down") in ("down", "right") else -1
+            v0 = hi if sg > 0 else lo
+            pair = [(0, n // 2), (n, n // 2)] if kind == "double" else [((n, 0)[d.get("hinge") != "end"], n)]
+            for hu, w in pair:
+                dr = 1 if hu == 0 else -1
+                hinge, tip, shut = P(hu, v0), P(hu, v0 + sg * w), P(hu + dr * w, v0)
+                cross = (tip[0] - hinge[0]) * (shut[1] - hinge[1]) - (tip[1] - hinge[1]) * (shut[0] - hinge[0])
+                g.append(f'<path d="M{hinge[0]},{hinge[1]} L{tip[0]},{tip[1]} A{w},{w} 0 0 {1 if cross > 0 else 0} {shut[0]},{shut[1]} Z" fill="{C["door"]}" fill-opacity="0.07"/>')
+                g.append(f'<path d="M{tip[0]},{tip[1]} A{w},{w} 0 0 {1 if cross > 0 else 0} {shut[0]},{shut[1]}" fill="none" stroke="{C["door"]}" stroke-width="1"/>')
+                g.append(box(hu, v0, hu + dr * 3, v0 + sg * w, C["door"]))
+        if not is_window:  # jambs
+            g += [box(-1, lo, 1, hi, C["wall"]), box(n - 1, lo, n + 1, hi, C["wall"])]
+        items.append(f'<g id="{svg.nid(nm)}">' + "".join(g) + "</g>")
+    return items
+
+
+def signal_colour(dbm):
+    for limit, col in ((-55, "#15803D"), (-61, "#65A30D"), (-67, "#D9E021"), (-73, "#F59E0B")):
+        if dbm >= limit:
+            return col
+    return "#DC2626"
+
+
+SIGNAL_BANDS = [(-55, "-55 dBm or better: excellent"), (-61, "-55 to -61: very good"), (-67, "-61 to -67: good (design target)"),
+                (-73, "-67 to -73: weak"), (-99, "below -73: poor")]
+
+
+def floorplan(plan, out, W=1640, wifi=False):
     proj = plan.get("project", {})
     it = plan.get("it", {})
     b = plan["boundary"]
@@ -99,15 +169,20 @@ def floorplan(plan, out, W=1640):
     Y = lambda v: int(round(OY + (v - miny) * s))
     L = lambda v: max(1, int(round(v * s)))
     plan_h = Y(maxy) - OY
-    H = max(TOP + 40 + plan_h + 110, 1000)
-    svg = Svg(W, H, f'Floor plan – {proj.get("site", "")}')
+    H = TOP + 40 + plan_h + 110
+    svg = Svg(W, H, f'{"Wi-Fi coverage" if wifi else "Floor plan"} – {proj.get("site", "")}')
 
     # title block
-    svg.add(svg.text(M, 46, "DRAFT FOR DISCUSSION · VERIFY ON SITE · NOT FOR CONSTRUCTION", 11, 600, C["muted"], ls="1.2"))
+    svg.add(svg.text(M, 46, "WI-FI COVERAGE · 5 GHZ ESTIMATE · CONFIRM WITH A SITE SURVEY" if wifi else "DRAFT FOR DISCUSSION · VERIFY ON SITE · NOT FOR CONSTRUCTION", 11, 600, C["muted"], ls="1.2"))
     svg.add(svg.text(M, 84, proj.get("name", "IT infrastructure plan"), 28, 700))
     svg.add(svg.text(W - M, 46, f'{proj.get("site", "")} · Rev {proj.get("revision", "")} · {proj.get("date", "")}', 11, 400, C["muted"], "end"))
     svg.add(svg.text(W - M, 64, f'Source: {proj.get("source", "")}', 11, 400, C["muted"], "end"))
     svg.add(svg.text(W - M, 82, "Dimensions in mm", 11, 400, C["muted"], "end"))
+
+    # outside wall: true thickness, outside the boundary line, so inside dimensions stay correct
+    poly = " ".join(f"{X(x)},{Y(y)}" for x, y in b)
+    svg.add(f'<polygon id="Outside wall" points="{poly}" fill="{C["wall"]}" stroke="{C["wall"]}" stroke-width="{2 * max(5, L(200))}" stroke-linejoin="miter"/>')
+    svg.add(f'<polygon id="Floor" points="{poly}" fill="#FFFFFF"/>')
 
     # rooms
     items = []
@@ -116,21 +191,41 @@ def floorplan(plan, out, W=1640):
             continue
         x, y, w, h = r["rect"]
         items.append(rect(X(x), Y(y), X(x + w) - X(x), Y(y + h) - Y(y), ROOM_FILL.get(r.get("type"), "#F3F4F6"), name=r["name"], svg=svg))
+        if r.get("raised_floor_mm") and not wifi:  # 600 mm floor tiles
+            items += [rect(X(x + k), Y(y), 1, Y(y + h) - Y(y), C["floor"]) for k in range(600, int(w), 600)]
+            items += [rect(X(x), Y(y + k), X(x + w) - X(x), 1, C["floor"]) for k in range(600, int(h), 600)]
+            if r.get("ramp"):
+                rx, ry, rw, rh = r["ramp"]["rect"]
+                items.append(rect(X(rx), Y(ry), L(rw), L(rh), "#FFFFFF", ROOM_TEXT["server"], 1, name=r["name"] + " ramp", svg=svg))
+                up = r["ramp"].get("up", "down")
+                cx, cy, dx, dy = X(rx + rw / 2), Y(ry + rh / 2), *design.SIDE[up]
+                k = (L(rh) if dy else L(rw)) // 2 - 6
+                items.append(f'<line x1="{cx - dx * k}" y1="{cy - dy * k}" x2="{cx + dx * k}" y2="{cy + dy * k}" stroke="{ROOM_TEXT["server"]}" stroke-width="1.2"/>')
+                ex, ey = cx + dx * k, cy + dy * k
+                items.append(f'<polygon points="{ex + dx * 3},{ey + dy * 3} {ex - dx * 4 - dy * 3},{ey - dy * 4 - dx * 3} {ex - dx * 4 + dy * 3},{ey - dy * 4 + dx * 3}" fill="{ROOM_TEXT["server"]}"/>')
+                items.append(svg.text(cx + (0 if dx else 8), cy + (-5 if dx else 0), "RAMP UP 1:12" if max(rw, rh) >= 11.9 * r["raised_floor_mm"] else "RAMP UP", 6, 700, ROOM_TEXT["server"], "middle", rotate=None if dx else 90))
     svg.group("Rooms", items)
 
-    # trays (under furniture/symbols)
+    if wifi:
+        step = 500
+        items = []
+        for cx_, cy_, best, second, counts in design.wifi_survey(plan, step):
+            x_, y_ = X(cx_ - step / 2), Y(cy_ - step / 2)
+            items.append(rect(x_, y_, X(cx_ + step / 2) - x_, Y(cy_ + step / 2) - y_, signal_colour(best), op=0.5 if counts else 0.15))
+        svg.group("Signal", items)
+
+    # containment (under furniture and symbols): data and power are always separate runs
     items = []
     tw = max(4, L(150))
-    for t in it.get("trays", []):
-        pts = t["path"]
-        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-            if y1 == y2:
-                xa, xb = sorted((X(x1), X(x2)))
-                items.append(rect(xa, Y(y1) - tw // 2, xb - xa, tw, C["tray_f"], C["tray_s"], 1))
-            else:
-                ya, yb = sorted((Y(y1), Y(y2)))
-                items.append(rect(X(x1) - tw // 2, ya, tw, yb - ya, C["tray_f"], C["tray_s"], 1))
-    svg.group("Containment – cable tray", items)
+    for t in [] if wifi else it.get("trays", []):
+        pw_ = t.get("service") == "power"
+        fill, line = (C["power_tray_f"], C["power_tray_s"]) if pw_ else (C["tray_f"], C["tray_s"])
+        dash = "4 3" if t.get("kind") in ("underfloor", "floor") else None
+        pts = [(X(x), Y(y)) for x, y in t["path"]]
+        d_ = "M" + " L".join(f"{x},{y}" for x, y in pts)
+        items.append((pw_, 0, f'<path d="{d_}" fill="none" stroke="{line}" stroke-width="{tw + 2}"' + (f' stroke-dasharray="{dash}"' if dash else "") + "/>"))
+        items.append((pw_, 1, f'<path d="{d_}" fill="none" stroke="{fill}" stroke-width="{tw}"/>'))
+    svg.group("Containment", [x[2] for x in sorted(items, key=lambda x: x[:2])])  # outlines first, so that joints merge
 
     # furniture
     items = []
@@ -142,6 +237,10 @@ def floorplan(plan, out, W=1640):
             items.append(rect(px, py, pw, ph, "#FFFFFF", "#6B7280", 1.5, rx=4))
         elif t == "round_table":
             items.append(f'<ellipse cx="{px + pw // 2}" cy="{py + ph // 2}" rx="{pw // 2}" ry="{ph // 2}" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>')
+        elif t == "reserved":
+            items.append(rect(px, py, pw, ph, "#FFFFFF", C["rack"], 1.2, dash="4 3"))
+        elif t == "panel":
+            items.append(rect(px, py, pw, ph, "#FEF3C7", C["power_tray_s"], 1.5))
         elif t == "tv":
             items.append(rect(px, py, pw, ph, "#111827"))
         elif t in ("cabinet", "counter", "sofa", "printer"):
@@ -158,76 +257,52 @@ def floorplan(plan, out, W=1640):
     svg.group("Furniture", items)
 
     # columns
+    if wifi:
+        svg.parts.pop() if plan.get("furniture") else None  # keep the coverage drawing clean
     svg.group("Columns", [rect(X(c["rect"][0]), Y(c["rect"][1]), L(c["rect"][2]), L(c["rect"][3]), C["column"]) for c in plan.get("columns", [])])
 
     # walls
     items = []
-    for w_ in plan.get("walls", []):
+    for w_ in sorted(plan.get("walls", []), key=lambda w: w.get("kind") == "rated"):
         kind = w_.get("kind", "new")
-        th = max(3 if kind == "new" else 5, L(w_.get("thickness", 100 if kind == "new" else 200)))
+        th = max(3, L(w_.get("thickness", {"existing": 200, "rated": 150}.get(kind, 100))))
         (x1, y1), (x2, y2) = w_["from"], w_["to"]
-        col = C["new"] if kind == "new" else C["wall"]
-        if y1 == y2:
-            xa, xb = sorted((X(x1), X(x2)))
-            items.append(rect(xa, Y(y1) - th // 2, xb - xa, th, col))
+        a_, b_ = th // 2, th - th // 2
+        xa, xb = sorted((X(x1), X(x2))); ya, yb = sorted((Y(y1), Y(y2)))
+        bx = (xa, ya - a_, xb - xa, th) if y1 == y2 else (xa - a_, ya, th, yb - ya)
+        if kind == "glass":
+            items.append(rect(*bx, "#E0F2FE", C["glass"], 1))
         else:
-            ya, yb = sorted((Y(y1), Y(y2)))
-            items.append(rect(X(x1) - th // 2, ya, th, yb - ya, col))
-    svg.group("Walls – partitions", items)
-    poly = " ".join(f"{X(x)},{Y(y)}" for x, y in b)
-    svg.add(f'<polygon id="Perimeter wall" points="{poly}" fill="none" stroke="{C["wall"]}" stroke-width="5" stroke-linejoin="miter"/>')
-
-    # doors
-    items = []
-    for d in plan.get("doors", []):
-        x, y = d["at"]; w = d.get("width", 900); r = L(w)
-        px, py = X(x), Y(y)
-        if d.get("kind") == "sliding":
-            sw_ = d.get("swing", "right")
-            if d.get("wall") == "h":
-                items.append(rect(px, py - 3, r, 6, C["bg"]))
-                items.append(f'<line x1="{px}" y1="{py}" x2="{px + r}" y2="{py}" stroke="{C["door"]}" stroke-width="2" stroke-dasharray="4 2"/>')
-                ax1, ax2 = (px + 2, px + r - 2) if sw_ != "left" else (px + r - 2, px + 2)
-                items.append(f'<line x1="{ax1}" y1="{py + 7}" x2="{ax2}" y2="{py + 7}" stroke="{C["door"]}" stroke-width="1.5"/>')
-                hd = 1 if ax2 > ax1 else -1
-                items.append(f'<polygon points="{ax2},{py + 7} {ax2 - 5 * hd},{py + 4} {ax2 - 5 * hd},{py + 10}" fill="{C["door"]}"/>')
-            else:
-                items.append(rect(px - 3, py, 6, r, C["bg"]))
-                items.append(f'<line x1="{px}" y1="{py}" x2="{px}" y2="{py + r}" stroke="{C["door"]}" stroke-width="2" stroke-dasharray="4 2"/>')
-                ay1, ay2 = (py + 2, py + r - 2) if sw_ != "up" else (py + r - 2, py + 2)
-                items.append(f'<line x1="{px + 7}" y1="{ay1}" x2="{px + 7}" y2="{ay2}" stroke="{C["door"]}" stroke-width="1.5"/>')
-                hd = 1 if ay2 > ay1 else -1
-                items.append(f'<polygon points="{px + 7},{ay2} {px + 4},{ay2 - 5 * hd} {px + 10},{ay2 - 5 * hd}" fill="{C["door"]}"/>')
-            continue
-        sw_ = d.get("swing", "down")
-        if d.get("wall") == "h":
-            items.append(rect(px, py - 4, r, 8, C["bg"]))
-            if sw_ == "down":
-                path = f"M{px},{py} L{px},{py + r} A{r},{r} 0 0 0 {px + r},{py} Z"
-            else:
-                path = f"M{px},{py} L{px},{py - r} A{r},{r} 0 0 1 {px + r},{py} Z"
-        else:
-            items.append(rect(px - 4, py, 8, r, C["bg"]))
-            if sw_ == "right":
-                path = f"M{px},{py} L{px + r},{py} A{r},{r} 0 0 1 {px},{py + r} Z"
-            else:
-                path = f"M{px},{py} L{px - r},{py} A{r},{r} 0 0 0 {px},{py + r} Z"
-        items.append(f'<path d="{path}" fill="{C["door"]}" fill-opacity="0.08" stroke="{C["door"]}" stroke-width="1.2" stroke-dasharray="3 2"/>')
-    svg.group("Doors", items)
+            items.append(rect(*bx, {"existing": C["wall"], "rated": C["rated"]}.get(kind, C["new"])))
+    svg.group("Walls", items)
+    svg.group("Doors and windows", openings(svg, plan, X, Y, L))
 
     # rack(s)
     items = []
-    for rk in it.get("racks", []):
+    for rk in [] if wifi else it.get("racks", []):
         x, y, w, h = rk["rect"]
         px, py, pw, ph = X(x), Y(y), L(w), L(h)
         items.append(rect(px, py, pw, ph, C["rack"], name=rk["id"], svg=svg))
         items.append(svg.text(px + pw // 2 + 3, py + ph // 2, f'{rk.get("size_u", 42)}U RACK', 7, 700, "#FFFFFF", "middle", rotate=90 if ph > pw else None, name=rk["id"] + " label"))
+        f_ = rk.get("front", "down")  # white bar = front
+        items.append(rect(*{"down": (px, py + ph - 4, pw, 2), "up": (px, py + 2, pw, 2), "left": (px + 2, py, 2, ph), "right": (px + pw - 4, py, 2, ph)}[f_], "#FFFFFF"))
     svg.group("Racks", items)
+    items = []
+    for c in [] if wifi else it.get("cooling", []):
+        x, y, w, h = c["rect"]
+        items.append(rect(X(x), Y(y), L(w), L(h), "#E0F2FE", C["cool"], 1.5, rx=2, name=c["id"], svg=svg))
+        items.append(svg.text(X(x + w / 2), Y(y + h / 2) + 3, c["id"], 7, 700, C["cool"], "middle", name=c["id"] + " label"))
+    for i_, z in enumerate([] if wifi else it.get("sensors", [])):
+        cx, cy = X(z["at"][0]), Y(z["at"][1])
+        t_, col = SENSOR.get(z["type"], ("?", C["muted"]))
+        items.append(f'<circle id="{svg.nid(z.get("id", z["type"]))}" cx="{cx}" cy="{cy}" r="6" fill="#FFFFFF" stroke="{col}" stroke-width="1.5"/>')
+        items.append(svg.text(cx, cy + 2.5, t_, 6 if len(t_) == 1 else 5.5, 700, col, "middle", name=z["type"] + " text"))
+    svg.group("Cooling and sensors", items)
 
     # room labels (after furniture so they sit on top)
     items = []
     for r in plan.get("rooms", []):
-        if "rect" not in r or r.get("type") == "corridor":
+        if "rect" not in r or (r.get("type") == "corridor" and "label_at" not in r):
             continue
         x, y, w, h = r["rect"]
         lab = r["name"].upper() + (f' · {r["seats"]} PAX' if r.get("seats") and r.get("type") in ("meeting", "boardroom") else "")
@@ -246,7 +321,7 @@ def floorplan(plan, out, W=1640):
     def marker(cx, cy, col, name):
         return rect(cx - S // 2, cy - S // 2, S, S, col, "#FFFFFF", 1, rx=1.5, name=name, svg=svg)
     items, labels = [], []
-    for p in it.get("points", []):
+    for p in [] if wifi else it.get("points", []):
         cx, cy = X(p["at"][0]), Y(p["at"][1])
         t = p.get("type")
         if t == "combo":
@@ -256,7 +331,8 @@ def floorplan(plan, out, W=1640):
             items.append(marker(cx, cy, C["data"] if t == "data" else C["power"], p["id"]))
         q = int(p.get("qty", 1))
         lx = cx + (13 if t == "combo" else 8)
-        labels.append(svg.text(lx, cy + 3, p["id"] + (f" ×{q}" if q > 1 else ""), 6, 600, C["muted"], name=p["id"] + " label"))
+        left = p.get("label_side") == "left"
+        labels.append(svg.text(cx - (13 if t == "combo" else 8) if left else lx, cy + 3, p["id"] + (f" ×{q}" if q > 1 else ""), 6, 600, C["muted"], "end" if left else "start", name=p["id"] + " label"))
     svg.group("Data + power points", items)
     svg.group("Point labels", labels)
     items = []
@@ -267,12 +343,12 @@ def floorplan(plan, out, W=1640):
         items.append(svg.text(cx, cy + 22, a["id"], 6, 600, C["ap"], "middle", name=a["id"] + " label"))
     svg.group("Wi-Fi APs", items)
     items = []
-    for c in it.get("cameras", []):
+    for c in [] if wifi else it.get("cameras", []):
         cx, cy = X(c["at"][0]), Y(c["at"][1])
         items.append(f'<polygon id="{svg.nid(c["id"])}" points="{cx},{cy - 8} {cx + 8},{cy + 6} {cx - 8},{cy + 6}" fill="{C["cam"]}" stroke="#FFFFFF" stroke-width="1"/>')
         items.append(svg.text(cx, cy + 4, "C", 6, 700, "#FFFFFF", "middle", name=c["id"] + " text"))
         items.append(svg.text(cx, cy + 16, c["id"], 6, 600, C["cam"], "middle", name=c["id"] + " label"))
-    for d in it.get("access", []):
+    for d in [] if wifi else it.get("access", []):
         cx, cy = X(d["at"][0]), Y(d["at"][1])
         items.append(rect(cx - 8, cy - 6, 16, 12, C["access"], "#FFFFFF", 1, rx=2, name=d["id"], svg=svg))
         items.append(svg.text(cx, cy + 3, "DA", 6, 700, "#FFFFFF", "middle", name=d["id"] + " text"))
@@ -289,8 +365,8 @@ def floorplan(plan, out, W=1640):
         a, bb = Y(y1), Y(y2)
         return [rect(x, a, 1, bb - a, C["dim"]), rect(x - 6, a, 13, 1, C["dim"]), rect(x - 6, bb - 1, 13, 1, C["dim"]),
                 svg.text(x - 8, (a + bb) // 2, t, 9, 600, "#374151", "middle", rotate=-90, name="dim " + t)]
-    items += hdim(minx, maxx, OY - 22, f"{maxx - minx:,.0f}")
-    items += vdim(miny, maxy, OX - 22, f"{maxy - miny:,.0f}")
+    items += hdim(minx, maxx, OY - 32, f"{maxx - minx:,.0f}")
+    items += vdim(miny, maxy, OX - 32, f"{maxy - miny:,.0f}")
     svg.group("Dimensions", items)
 
     # ---------- right panel
@@ -299,13 +375,25 @@ def floorplan(plan, out, W=1640):
     y = TOP - 10
     data_n = sum(int(p.get("qty", 1)) for p in it.get("points", []) if p.get("type") in ("data", "combo"))
     power_n = sum(int(p.get("qty", 1)) for p in it.get("points", []) if p.get("type") in ("power", "combo"))
-    legend = [
-        ("wall", "Existing wall / perimeter", ""), ("new", "New partition", ""), ("door", "Door (hinged swing / sliding arrow)", ""),
-        ("column", "Structural column", ""), ("data", "Data point", data_n), ("power", "Power point", power_n),
-        ("ap", "Wi-Fi access point", len(it.get("aps", []))), ("cam", "CCTV camera", len(it.get("cameras", []))),
-        ("access", "Door access reader", len(it.get("access", []))), ("rack", "Rack", len(it.get("racks", []))),
-        ("tray", "Ceiling cable tray", ""),
-    ]
+    kinds = {w.get("kind", "new") for w in plan.get("walls", [])}
+    dk = {d.get("kind", "hinged") for d in plan.get("doors", [])}
+    srv = {t.get("service", "data") for t in it.get("trays", [])}
+    legend = [("wall", "Existing / outside wall", "")] + [x for x, on in (
+        (("new", "New partition", ""), "new" in kinds), (("glass", "Glazed partition", ""), "glass" in kinds),
+        (("rated", "Full-height fire-rated wall", ""), "rated" in kinds), (("window", "Window", len(plan.get("windows", []))), plan.get("windows")),
+        (("door", "Swing door", sum(d.get("kind", "hinged") in ("hinged", "double") for d in plan.get("doors", []))), dk & {"hinged", "double"}),
+        (("slide", "Sliding door (dashed: open position)", sum("sliding" in d.get("kind", "") for d in plan.get("doors", []))), dk & {"sliding", "double_sliding"}),
+        (("column", "Structural column", ""), plan.get("columns"))) if on]
+    if wifi:
+        legend += [("ap", "Wi-Fi access point", len(it.get("aps", [])))]
+    else:
+        legend += [("data", "Data point", data_n), ("power", "Power point", power_n), ("ap", "Wi-Fi access point", len(it.get("aps", []))),
+                   ("cam", "CCTV camera", len(it.get("cameras", []))), ("access", "Door access reader", len(it.get("access", []))),
+                   ("rack", "Rack (white bar: front)", len(it.get("racks", [])))]
+        legend += [x for x, on in ((("cool", "Server room A/C unit", len(it.get("cooling", []))), it.get("cooling")),
+                                   (("sensor", "Smoke, Temperature, Leak, Extinguisher", len(it.get("sensors", []))), it.get("sensors")),
+                                   (("tray", "Data tray or trunking", ""), "data" in srv),
+                                   (("ptray", "Power trunking (dashed: under the floor)", ""), "power" in srv)) if on]
     rows_h = 22 + len(legend) * 19 + 16
     items = [rect(px0, y, pw, rows_h, C["panel"], C["line"], 1, rx=8), svg.text(px0 + 16, y + 22, "LEGEND", 10, 700, C["muted"], ls="1.2")]
     yy = y + 42
@@ -315,10 +403,20 @@ def floorplan(plan, out, W=1640):
             items.append(f'<circle cx="{sx + 7}" cy="{yy - 4}" r="6" fill="#FFFFFF" stroke="{C["ap"]}" stroke-width="2.5"/>')
         elif key == "cam":
             items.append(f'<polygon points="{sx + 7},{yy - 11} {sx + 14},{yy + 2} {sx},{yy + 2}" fill="{C["cam"]}"/>')
-        elif key == "tray":
-            items.append(rect(sx, yy - 8, 16, 7, C["tray_f"], C["tray_s"], 1))
+        elif key in ("tray", "ptray"):
+            k_ = "power_tray" if key == "ptray" else "tray"
+            items.append(rect(sx, yy - 8, 16, 7, C[k_ + "_f"], C[k_ + "_s"], 1))
+        elif key in ("window", "glass"):
+            items.append(rect(sx, yy - 8, 18, 7, "#FFFFFF" if key == "window" else "#E0F2FE", C["wall"] if key == "window" else C["glass"], 1))
+            if key == "window":
+                items.append(rect(sx, yy - 5, 18, 2, C["glass"]))
+        elif key == "slide":
+            items += [rect(sx, yy - 6, 9, 4, C["door"]), rect(sx + 10, yy - 6, 9, 4, "#FFFFFF", C["door"], 1, dash="3 2")]
+        elif key == "sensor":
+            items.append(f'<circle cx="{sx + 7}" cy="{yy - 4}" r="6" fill="#FFFFFF" stroke="{C["muted"]}" stroke-width="1.5"/>')
         elif key == "door":
-            items.append(f'<path d="M{sx},{yy + 1} L{sx},{yy - 11} A12,12 0 0 1 {sx + 12},{yy + 1} Z" fill="{C["door"]}" fill-opacity="0.08" stroke="{C["door"]}" stroke-width="1.2" stroke-dasharray="3 2"/>')
+            items.append(f'<path d="M{sx},{yy + 1} L{sx},{yy - 11} A12,12 0 0 1 {sx + 12},{yy + 1} Z" fill="{C["door"]}" fill-opacity="0.08" stroke="{C["door"]}" stroke-width="1.2"/>')
+            items.append(rect(sx, yy - 11, 2, 12, C["door"]))
         else:
             items.append(rect(sx, yy - 10, 14 if key in ("data", "power", "column", "access", "rack") else 18, 11, C[key], rx=2 if key in ("data", "power") else 0))
         items.append(svg.text(sx + 26, yy, lab, 11.5, 400, C["text"], name="legend " + lab))
@@ -328,7 +426,30 @@ def floorplan(plan, out, W=1640):
     svg.group("Legend", items)
     y += rows_h + 14
 
-    eq = it.get("equipment", [])
+    if wifi:
+        m = design.wifi_summary(plan)
+        rowsw = [("Working area at target", f'{m["coverage"]:.0%}'), ("Second AP in range (roaming)", f'{m["roaming"]:.0%}'), ("Weakest spot", f'{m["weakest"]} dBm'),
+                 ("Closest two APs", f'{m["closest_m"]} m' if m["closest_m"] else "one AP")]
+        h_ = 34 + 19 * len(SIGNAL_BANDS) + 34 + 19 * len(rowsw) + 78
+        items = [rect(px0, y, pw, h_, C["panel"], C["line"], 1, rx=8), svg.text(px0 + 16, y + 22, "SIGNAL AT DESK HEIGHT", 10, 700, C["muted"], ls="1.2")]
+        yy = y + 42
+        for lim, lab in SIGNAL_BANDS:
+            items += [rect(px0 + 16, yy - 10, 18, 11, signal_colour(lim), op=0.5), svg.text(px0 + 42, yy, lab.replace("-", "\u2212"), 11.5)]
+            yy += 19
+        yy += 12
+        items.append(svg.text(px0 + 16, yy, "RESULT", 10, 700, C["muted"], ls="1.2")); yy += 20
+        for a_, b_ in rowsw:
+            items += [svg.text(px0 + 16, yy, a_, 11.5), svg.text(px0 + pw - 16, yy, b_.replace("-", "\u2212"), 11.5, 600, anchor="end")]
+            yy += 19
+        for ln in ("Faded cells (server room, store) are not counted.", "Model: distance loss plus typical wall losses at 5 GHz.", "Not proof of coverage: survey before and after installation."):
+            yy += 15
+            items.append(svg.text(px0 + 16, yy, ln, 10, 400, C["muted"]))
+        svg.group("Signal legend", items)
+        svg.h = max(svg.h, y + h_ + 40)
+        svg.save(os.path.join(out, "wifi.svg"))
+        return svg.w, svg.h
+
+    eq = it.get("equipment", []) + [dict(c, model=f'{c.get("kw", "?")} kW split A/C, {c.get("role", "")}') for c in it.get("cooling", [])]
     items = []
     h_eq = 22 + 18 * max(1, len(eq)) + 24
     items.append(rect(px0, y, pw, h_eq, C["panel"], C["line"], 1, rx=8))
@@ -346,33 +467,30 @@ def floorplan(plan, out, W=1640):
     y += h_eq + 14
 
     notes = [("NOTES", plan.get("notes", [])), ("ASSUMPTIONS", plan.get("assumptions", [])), ("OPEN QUESTIONS", plan.get("open_questions", []))]
-    items = []
-    lines = []
-    for title, arr in notes:
-        if not arr:
-            continue
-        lines.append(("h", title))
-        for n in arr:
-            words, cur = n.split(), ""
-            for wd in words:
-                if len(cur) + len(wd) + 1 > 58:
-                    lines.append(("t", cur)); cur = "   " + wd
-                else:
-                    cur = (cur + " " + wd) if cur else "• " + wd
-            lines.append(("t", cur))
-    if lines:
-        h_n = 24 + 17 * len(lines) + 8
-        items.append(rect(px0, y, pw, h_n, C["panel"], C["line"], 1, rx=8))
-        yy = y + 22
-        for kind, t in lines:
-            if kind == "h":
-                yy += 4
-                items.append(svg.text(px0 + 16, yy, t, 10, 700, C["muted"], ls="1.2"))
-            else:
-                items.append(svg.text(px0 + 16, yy, t, 11, 400, C["text"], name="note " + t[:30]))
-            yy += 17
+    # notes sit under the plan, one column per heading
+    notes = [(t, arr) for t, arr in notes if arr]
+    if notes:
+        x0, ny = OX - 9, OY + plan_h + 75
+        cw = (px0 - 20 - x0) // len(notes)
+        fit = int((cw - 34) / 5.7)
+        cols = []
+        for title, arr in notes:
+            col = []
+            for n in arr:
+                rows = textwrap.wrap(n, fit) or [""]
+                col += [("•", rows[0])] + [("", t) for t in rows[1:]]
+            cols.append((title, col))
+        h_n = 44 + 17 * max(len(c) for _, c in cols)
+        items = [rect(x0, ny, px0 - 20 - x0, h_n, C["panel"], C["line"], 1, rx=8)]
+        for k, (title, col) in enumerate(cols):
+            cx = x0 + 16 + k * cw
+            items.append(svg.text(cx, ny + 22, title, 10, 700, C["muted"], ls="1.2"))
+            for i_, (dot, t) in enumerate(col):
+                if dot:
+                    items.append(svg.text(cx, ny + 42 + 17 * i_, dot, 11, name="bullet"))
+                items.append(svg.text(cx + 10, ny + 42 + 17 * i_, t, 11, name="note " + t[:30]))
         svg.group("Notes", items)
-        y += h_n
+        y = max(y, ny + h_n)
     svg.h = max(svg.h, int(y + 40))
     svg.save(os.path.join(out, "floorplan.svg"))
     return svg.w, svg.h
@@ -833,6 +951,8 @@ def main():
     a = calc.analyse(plan)
     sizes = OrderedDict()
     sizes["Floor plan"] = ("floorplan.svg", floorplan(plan, args.out, args.width))
+    if plan.get("it", {}).get("aps"):
+        sizes["Wi-Fi coverage"] = ("wifi.svg", floorplan(plan, args.out, args.width, wifi=True))
     sizes["Physical network"] = ("physical-network.svg", physical_network(a, args.out, args.width))
     sizes["Logical network (L3)"] = ("logical.svg", logical_l3(a, args.out, args.width))
     rk = rack_view(a, args.out)

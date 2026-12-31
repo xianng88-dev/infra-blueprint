@@ -2,11 +2,11 @@
  "project": {
   "name": "Sample Office – IT Infrastructure Plan",
   "site": "Contoso Demo Office (fictitious)",
-  "revision": "R0",
+  "revision": "R1",
   "date": "2027-01-15",
   "author": "Demo",
   "source": "Fictitious sample plan for the README",
-  "headcount": 16
+  "headcount": 21
  },
  "boundary": [
   [
@@ -37,7 +37,10 @@
     4000,
     4000
    ],
-   "label_at": "bottom"
+   "label_at": [
+    2000,
+    3300
+   ]
   },
   {
    "id": "R-OF2",
@@ -49,7 +52,37 @@
     4000,
     4000
    ],
-   "label_at": "bottom"
+   "label_at": [
+    6000,
+    3300
+   ]
+  },
+  {
+   "id": "R-COL",
+   "name": "Collaboration",
+   "type": "open",
+   "rect": [
+    8000,
+    0,
+    5000,
+    4000
+   ],
+   "label_at": [
+    10500,
+    3700
+   ]
+  },
+  {
+   "id": "R-FOC",
+   "name": "Focus Room",
+   "type": "meeting",
+   "rect": [
+    13000,
+    0,
+    3000,
+    4000
+   ],
+   "seats": 4
   },
   {
    "id": "R-MR1",
@@ -59,24 +92,50 @@
     16000,
     0,
     6000,
-    4500
+    4000
    ],
    "seats": 8
+  },
+  {
+   "id": "R-WK1",
+   "name": "Walkway",
+   "type": "corridor",
+   "rect": [
+    0,
+    4000,
+    22000,
+    1200
+   ]
   },
   {
    "id": "R-OPEN",
    "name": "Open Workstations",
    "type": "open",
    "rect": [
-    8400,
-    4900,
-    7600,
-    5700
+    0,
+    5200,
+    22000,
+    3000
    ],
-   "seats": 12,
+   "seats": 18,
    "label_at": [
-    14200,
-    10350
+    14500,
+    6800
+   ]
+  },
+  {
+   "id": "R-WK2",
+   "name": "Main walkway",
+   "type": "corridor",
+   "rect": [
+    0,
+    8200,
+    22000,
+    2200
+   ],
+   "label_at": [
+    14300,
+    8800
    ]
   },
   {
@@ -85,36 +144,39 @@
    "type": "server",
    "rect": [
     0,
-    11000,
-    2500,
-    3000
-   ],
-   "label_at": "bottom"
-  },
-  {
-   "id": "R-PAN",
-   "name": "Pantry",
-   "type": "pantry",
-   "rect": [
-    2500,
-    11000,
-    3500,
-    3000
+    10400,
+    4000,
+    3600
    ],
    "label_at": [
-    4250,
-    11500
-   ]
+    1690,
+    11000
+   ],
+   "raised_floor_mm": 150,
+   "ramp": {
+    "rect": [
+     2550,
+     10500,
+     1100,
+     1800
+    ],
+    "up": "down"
+   },
+   "fire_suppression": "clean-agent extinguisher; fire consultant to confirm if a gas system is needed"
   },
   {
    "id": "R-PRT",
-   "name": "Print",
-   "type": "print",
+   "name": "Print + Store",
+   "type": "store",
    "rect": [
-    6000,
-    12000,
-    2000,
-    2000
+    4000,
+    10400,
+    4000,
+    3600
+   ],
+   "label_at": [
+    5700,
+    12300
    ]
   },
   {
@@ -122,10 +184,29 @@
    "name": "Reception",
    "type": "reception",
    "rect": [
-    13000,
-    11000,
-    5000,
-    3000
+    8000,
+    10400,
+    8000,
+    3600
+   ],
+   "label_at": [
+    13300,
+    12200
+   ]
+  },
+  {
+   "id": "R-PAN",
+   "name": "Pantry",
+   "type": "pantry",
+   "rect": [
+    16000,
+    10400,
+    6000,
+    3600
+   ],
+   "label_at": [
+    20300,
+    10900
    ]
   }
  ],
@@ -136,265 +217,233 @@
     4000
    ],
    "to": [
-    2700,
-    4000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    3600,
-    4000
-   ],
-   "to": [
-    6700,
-    4000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    7600,
-    4000
-   ],
-   "to": [
     8000,
     4000
    ],
-   "kind": "new"
+   "kind": "glass"
   },
   {
    "from": [
-    4000,
-    0
-   ],
-   "to": [
-    4000,
+    13000,
     4000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    8000,
-    0
-   ],
-   "to": [
-    8000,
-    4000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    16000,
-    0
-   ],
-   "to": [
-    16000,
-    3300
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    16000,
-    4200
-   ],
-   "to": [
-    16000,
-    4500
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    16000,
-    4500
    ],
    "to": [
     22000,
-    4500
+    4000
+   ],
+   "kind": "glass"
+  },
+  {
+   "from": [
+    4000,
+    0
+   ],
+   "to": [
+    4000,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    8000,
+    0
+   ],
+   "to": [
+    8000,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    13000,
+    0
+   ],
+   "to": [
+    13000,
+    4000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    16000,
+    0
+   ],
+   "to": [
+    16000,
+    4000
    ],
    "kind": "new"
   },
   {
    "from": [
     0,
-    11000
+    10400
    ],
    "to": [
-    2500,
-    11000
+    4000,
+    10400
    ],
-   "kind": "new"
+   "kind": "rated"
   },
   {
    "from": [
-    2500,
-    11000
+    4000,
+    10400
    ],
    "to": [
-    2500,
-    11700
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    2500,
-    12600
-   ],
-   "to": [
-    2500,
+    4000,
     14000
    ],
-   "kind": "new"
+   "kind": "rated"
   },
   {
    "from": [
-    2500,
-    11000
-   ],
-   "to": [
-    3600,
-    11000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    4500,
-    11000
-   ],
-   "to": [
-    6000,
-    11000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    6000,
-    11000
-   ],
-   "to": [
-    6000,
-    14000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    6000,
-    12000
-   ],
-   "to": [
-    6400,
-    12000
-   ],
-   "kind": "new"
-  },
-  {
-   "from": [
-    7300,
-    12000
+    4000,
+    10400
    ],
    "to": [
     8000,
-    12000
+    10400
    ],
    "kind": "new"
   },
   {
    "from": [
     8000,
-    12000
+    10400
    ],
    "to": [
     8000,
     14000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    16000,
+    10400
+   ],
+   "to": [
+    16000,
+    14000
+   ],
+   "kind": "new"
+  },
+  {
+   "from": [
+    16000,
+    10400
+   ],
+   "to": [
+    22000,
+    10400
    ],
    "kind": "new"
   }
  ],
  "doors": [
   {
+   "id": "DR-01",
    "at": [
-    2700,
+    1000,
     4000
    ],
-   "width": 900,
-   "wall": "h",
-   "kind": "hinged",
-   "swing": "down"
-  },
-  {
-   "at": [
-    6700,
-    4000
-   ],
-   "width": 900,
-   "wall": "h",
-   "kind": "hinged",
-   "swing": "down"
-  },
-  {
-   "at": [
-    16000,
-    3300
-   ],
-   "width": 900,
-   "wall": "v",
-   "kind": "hinged",
-   "swing": "left"
-  },
-  {
-   "at": [
-    2500,
-    11700
-   ],
-   "width": 900,
-   "wall": "v",
-   "kind": "hinged",
-   "swing": "right"
-  },
-  {
-   "at": [
-    3600,
-    11000
-   ],
-   "width": 900,
-   "wall": "h",
-   "kind": "hinged",
-   "swing": "up"
-  },
-  {
-   "at": [
-    6400,
-    12000
-   ],
-   "width": 900,
+   "width": 1000,
    "wall": "h",
    "kind": "sliding",
-   "swing": "right"
+   "swing": "right",
+   "side": "up"
   },
   {
+   "id": "DR-02",
    "at": [
-    10500,
+    5000,
+    4000
+   ],
+   "width": 1000,
+   "wall": "h",
+   "kind": "sliding",
+   "swing": "right",
+   "side": "up"
+  },
+  {
+   "id": "DR-03",
+   "at": [
+    13250,
+    4000
+   ],
+   "width": 900,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "up",
+   "hinge": "start"
+  },
+  {
+   "id": "DR-04",
+   "at": [
+    16500,
+    4000
+   ],
+   "width": 900,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "up",
+   "hinge": "start"
+  },
+  {
+   "id": "DR-05",
+   "at": [
+    2600,
+    10400
+   ],
+   "width": 1000,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "up",
+   "hinge": "end"
+  },
+  {
+   "id": "DR-06",
+   "at": [
+    5200,
+    10400
+   ],
+   "width": 900,
+   "wall": "h",
+   "kind": "hinged",
+   "swing": "down",
+   "hinge": "start"
+  },
+  {
+   "id": "DR-07",
+   "at": [
+    17000,
+    10400
+   ],
+   "width": 1500,
+   "wall": "h",
+   "kind": "opening"
+  },
+  {
+   "id": "DR-08",
+   "at": [
+    11100,
     14000
    ],
    "width": 1800,
    "wall": "h",
-   "kind": "hinged",
-   "swing": "up"
+   "kind": "double",
+   "swing": "down"
   }
  ],
  "columns": [
   {
    "rect": [
     7700,
-    6700,
+    3700,
     600,
     600
    ]
@@ -402,7 +451,23 @@
   {
    "rect": [
     15700,
-    8700,
+    3700,
+    600,
+    600
+   ]
+  },
+  {
+   "rect": [
+    7700,
+    10100,
+    600,
+    600
+   ]
+  },
+  {
+   "rect": [
+    15700,
+    10100,
     600,
     600
    ]
@@ -412,7 +477,7 @@
   {
    "type": "desk",
    "rect": [
-    1100,
+    1300,
     900,
     1800,
     800
@@ -422,7 +487,7 @@
   {
    "type": "chair",
    "rect": [
-    1750,
+    1950,
     300,
     500,
     500
@@ -431,7 +496,7 @@
   {
    "type": "chair",
    "rect": [
-    1300,
+    1500,
     1950,
     500,
     500
@@ -440,7 +505,7 @@
   {
    "type": "chair",
    "rect": [
-    2200,
+    2400,
     1950,
     500,
     500
@@ -449,17 +514,17 @@
   {
    "type": "cabinet",
    "rect": [
-    200,
-    3200,
-    1000,
-    500
+    120,
+    1100,
+    450,
+    1500
    ],
-   "label": "Cab."
+   "label": "Cabinet"
   },
   {
    "type": "desk",
    "rect": [
-    5100,
+    5300,
     900,
     1800,
     800
@@ -469,7 +534,7 @@
   {
    "type": "chair",
    "rect": [
-    5750,
+    5950,
     300,
     500,
     500
@@ -478,7 +543,7 @@
   {
    "type": "chair",
    "rect": [
-    5300,
+    5500,
     1950,
     500,
     500
@@ -487,7 +552,7 @@
   {
    "type": "chair",
    "rect": [
-    6200,
+    6400,
     1950,
     500,
     500
@@ -496,18 +561,153 @@
   {
    "type": "cabinet",
    "rect": [
-    4200,
-    3200,
-    1000,
-    500
+    4120,
+    1100,
+    450,
+    1500
    ],
-   "label": "Cab."
+   "label": "Cabinet"
+  },
+  {
+   "type": "round_table",
+   "rect": [
+    9000,
+    1100,
+    1000,
+    1000
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    8450,
+    1350,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    10050,
+    1350,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    9250,
+    550,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    9250,
+    2150,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "round_table",
+   "rect": [
+    11200,
+    1100,
+    1000,
+    1000
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    10650,
+    1350,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    12250,
+    1350,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    11450,
+    550,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    11450,
+    2150,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "round_table",
+   "rect": [
+    14000,
+    1300,
+    1100,
+    1100
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    13450,
+    1600,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    15150,
+    1600,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    14300,
+    750,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    14300,
+    2450,
+    500,
+    500
+   ]
   },
   {
    "type": "desk",
    "rect": [
-    9000,
-    5600,
+    1900,
+    6000,
     1400,
     700
    ],
@@ -516,8 +716,8 @@
   {
    "type": "chair",
    "rect": [
-    9450,
-    4900,
+    2350,
+    5300,
     500,
     500
    ]
@@ -525,8 +725,8 @@
   {
    "type": "desk",
    "rect": [
-    10400,
-    5600,
+    3300,
+    6000,
     1400,
     700
    ],
@@ -535,8 +735,8 @@
   {
    "type": "chair",
    "rect": [
-    10850,
-    4900,
+    3750,
+    5300,
     500,
     500
    ]
@@ -544,8 +744,8 @@
   {
    "type": "desk",
    "rect": [
-    11800,
-    5600,
+    4700,
+    6000,
     1400,
     700
    ],
@@ -554,8 +754,8 @@
   {
    "type": "chair",
    "rect": [
-    12250,
-    4900,
+    5150,
+    5300,
     500,
     500
    ]
@@ -563,8 +763,8 @@
   {
    "type": "desk",
    "rect": [
-    9000,
-    6300,
+    1900,
+    6700,
     1400,
     700
    ],
@@ -573,8 +773,8 @@
   {
    "type": "chair",
    "rect": [
-    9450,
-    7200,
+    2350,
+    7600,
     500,
     500
    ]
@@ -582,8 +782,8 @@
   {
    "type": "desk",
    "rect": [
-    10400,
-    6300,
+    3300,
+    6700,
     1400,
     700
    ],
@@ -592,8 +792,8 @@
   {
    "type": "chair",
    "rect": [
-    10850,
-    7200,
+    3750,
+    7600,
     500,
     500
    ]
@@ -601,8 +801,8 @@
   {
    "type": "desk",
    "rect": [
-    11800,
-    6300,
+    4700,
+    6700,
     1400,
     700
    ],
@@ -611,8 +811,8 @@
   {
    "type": "chair",
    "rect": [
-    12250,
-    7200,
+    5150,
+    7600,
     500,
     500
    ]
@@ -620,8 +820,8 @@
   {
    "type": "desk",
    "rect": [
-    9000,
-    8400,
+    8900,
+    6000,
     1400,
     700
    ],
@@ -630,8 +830,8 @@
   {
    "type": "chair",
    "rect": [
-    9450,
-    7700,
+    9350,
+    5300,
     500,
     500
    ]
@@ -639,8 +839,8 @@
   {
    "type": "desk",
    "rect": [
-    10400,
-    8400,
+    10300,
+    6000,
     1400,
     700
    ],
@@ -649,8 +849,8 @@
   {
    "type": "chair",
    "rect": [
-    10850,
-    7700,
+    10750,
+    5300,
     500,
     500
    ]
@@ -658,8 +858,8 @@
   {
    "type": "desk",
    "rect": [
-    11800,
-    8400,
+    11700,
+    6000,
     1400,
     700
    ],
@@ -668,8 +868,8 @@
   {
    "type": "chair",
    "rect": [
-    12250,
-    7700,
+    12150,
+    5300,
     500,
     500
    ]
@@ -677,8 +877,8 @@
   {
    "type": "desk",
    "rect": [
-    9000,
-    9100,
+    8900,
+    6700,
     1400,
     700
    ],
@@ -687,8 +887,8 @@
   {
    "type": "chair",
    "rect": [
-    9450,
-    10000,
+    9350,
+    7600,
     500,
     500
    ]
@@ -696,8 +896,8 @@
   {
    "type": "desk",
    "rect": [
-    10400,
-    9100,
+    10300,
+    6700,
     1400,
     700
    ],
@@ -706,8 +906,8 @@
   {
    "type": "chair",
    "rect": [
-    10850,
-    10000,
+    10750,
+    7600,
     500,
     500
    ]
@@ -715,8 +915,8 @@
   {
    "type": "desk",
    "rect": [
-    11800,
-    9100,
+    11700,
+    6700,
     1400,
     700
    ],
@@ -725,8 +925,122 @@
   {
    "type": "chair",
    "rect": [
-    12250,
-    10000,
+    12150,
+    7600,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    15900,
+    6000,
+    1400,
+    700
+   ],
+   "label": "WS13"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    16350,
+    5300,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    17300,
+    6000,
+    1400,
+    700
+   ],
+   "label": "WS14"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    17750,
+    5300,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    18700,
+    6000,
+    1400,
+    700
+   ],
+   "label": "WS15"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    19150,
+    5300,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    15900,
+    6700,
+    1400,
+    700
+   ],
+   "label": "WS16"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    16350,
+    7600,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    17300,
+    6700,
+    1400,
+    700
+   ],
+   "label": "WS17"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    17750,
+    7600,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "desk",
+   "rect": [
+    18700,
+    6700,
+    1400,
+    700
+   ],
+   "label": "WS18"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    19150,
+    7600,
     500,
     500
    ]
@@ -735,7 +1049,7 @@
    "type": "table",
    "rect": [
     17200,
-    1650,
+    1400,
     3600,
     1200
    ],
@@ -744,8 +1058,8 @@
   {
    "type": "chair",
    "rect": [
-    17400,
-    1000,
+    17450,
+    800,
     500,
     500
    ]
@@ -753,8 +1067,8 @@
   {
    "type": "chair",
    "rect": [
-    17400,
-    3000,
+    17450,
+    2700,
     500,
     500
    ]
@@ -762,8 +1076,8 @@
   {
    "type": "chair",
    "rect": [
-    18300,
-    1000,
+    18350,
+    800,
     500,
     500
    ]
@@ -771,8 +1085,8 @@
   {
    "type": "chair",
    "rect": [
-    18300,
-    3000,
+    18350,
+    2700,
     500,
     500
    ]
@@ -780,8 +1094,8 @@
   {
    "type": "chair",
    "rect": [
-    19200,
-    1000,
+    19250,
+    800,
     500,
     500
    ]
@@ -789,8 +1103,8 @@
   {
    "type": "chair",
    "rect": [
-    19200,
-    3000,
+    19250,
+    2700,
     500,
     500
    ]
@@ -798,8 +1112,8 @@
   {
    "type": "chair",
    "rect": [
-    20100,
-    1000,
+    20150,
+    800,
     500,
     500
    ]
@@ -807,8 +1121,8 @@
   {
    "type": "chair",
    "rect": [
-    20100,
-    3000,
+    20150,
+    2700,
     500,
     500
    ]
@@ -816,29 +1130,77 @@
   {
    "type": "tv",
    "rect": [
-    21850,
-    1450,
-    150,
+    21900,
+    1200,
+    100,
     1600
    ],
    "label": "TV"
   },
   {
+   "type": "tv",
+   "rect": [
+    15850,
+    1350,
+    100,
+    1000
+   ]
+  },
+  {
    "type": "printer",
    "rect": [
-    6500,
-    12800,
+    4250,
+    13000,
     1100,
     800
    ],
    "label": "MFP"
   },
   {
+   "type": "cabinet",
+   "rect": [
+    7350,
+    11000,
+    500,
+    2700
+   ],
+   "label": "Shelving"
+  },
+  {
    "type": "counter",
    "rect": [
-    2700,
-    13300,
-    3100,
+    9300,
+    11300,
+    700,
+    2100
+   ],
+   "label": "Reception desk"
+  },
+  {
+   "type": "chair",
+   "rect": [
+    8650,
+    12100,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "sofa",
+   "rect": [
+    13700,
+    12900,
+    1900,
+    800
+   ],
+   "label": "Sofa"
+  },
+  {
+   "type": "counter",
+   "rect": [
+    16200,
+    13350,
+    5600,
     600
    ],
    "label": "Counter + sink"
@@ -846,21 +1208,76 @@
   {
    "type": "round_table",
    "rect": [
-    3600,
-    11800,
-    1100,
-    1100
+    17700,
+    11500,
+    900,
+    900
    ]
   },
   {
-   "type": "sofa",
+   "type": "chair",
    "rect": [
-    14500,
-    11800,
-    2000,
-    800
+    17100,
+    11700,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    18700,
+    11700,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "round_table",
+   "rect": [
+    20100,
+    11500,
+    900,
+    900
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    19500,
+    11700,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "chair",
+   "rect": [
+    21100,
+    11700,
+    500,
+    500
+   ]
+  },
+  {
+   "type": "reserved",
+   "rect": [
+    1100,
+    11900,
+    600,
+    1000
    ],
-   "label": "Sofa"
+   "label": "Future"
+  },
+  {
+   "type": "panel",
+   "rect": [
+    3780,
+    12700,
+    170,
+    700
+   ],
+   "label": "DB"
   }
  ],
  "it": {
@@ -870,9 +1287,9 @@
     "type": "combo",
     "at": [
      2000,
-     1700
+     1550
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "Office 1 desk",
     "qty": 2
    },
@@ -881,9 +1298,9 @@
     "type": "combo",
     "at": [
      6000,
-     1700
+     1550
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "Office 2 desk",
     "qty": 2
    },
@@ -891,10 +1308,10 @@
     "id": "D-003",
     "type": "combo",
     "at": [
-     9380,
-     6160
+     2380,
+     6560
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS1",
     "qty": 1
    },
@@ -902,10 +1319,10 @@
     "id": "D-004",
     "type": "combo",
     "at": [
-     10780,
-     6160
+     3780,
+     6560
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS2",
     "qty": 1
    },
@@ -913,10 +1330,10 @@
     "id": "D-005",
     "type": "combo",
     "at": [
-     12180,
-     6160
+     5180,
+     6560
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS3",
     "qty": 1
    },
@@ -924,10 +1341,10 @@
     "id": "D-006",
     "type": "combo",
     "at": [
-     9380,
-     6440
+     2380,
+     6840
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS4",
     "qty": 1
    },
@@ -935,10 +1352,10 @@
     "id": "D-007",
     "type": "combo",
     "at": [
-     10780,
-     6440
+     3780,
+     6840
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS5",
     "qty": 1
    },
@@ -946,10 +1363,10 @@
     "id": "D-008",
     "type": "combo",
     "at": [
-     12180,
-     6440
+     5180,
+     6840
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS6",
     "qty": 1
    },
@@ -958,9 +1375,9 @@
     "type": "combo",
     "at": [
      9380,
-     8960
+     6560
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS7",
     "qty": 1
    },
@@ -969,9 +1386,9 @@
     "type": "combo",
     "at": [
      10780,
-     8960
+     6560
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS8",
     "qty": 1
    },
@@ -980,9 +1397,9 @@
     "type": "combo",
     "at": [
      12180,
-     8960
+     6560
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS9",
     "qty": 1
    },
@@ -991,9 +1408,9 @@
     "type": "combo",
     "at": [
      9380,
-     9240
+     6840
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS10",
     "qty": 1
    },
@@ -1002,9 +1419,9 @@
     "type": "combo",
     "at": [
      10780,
-     9240
+     6840
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS11",
     "qty": 1
    },
@@ -1013,9 +1430,9 @@
     "type": "combo",
     "at": [
      12180,
-     9240
+     6840
     ],
-    "mount": "floor",
+    "mount": "table",
     "serves": "WS12",
     "qty": 1
    },
@@ -1023,44 +1440,136 @@
     "id": "D-015",
     "type": "combo",
     "at": [
-     19000,
-     2650
+     16380,
+     6560
     ],
-    "mount": "floor",
-    "serves": "Meeting table",
-    "qty": 2
+    "mount": "table",
+    "serves": "WS13",
+    "qty": 1
    },
    {
     "id": "D-016",
     "type": "combo",
     "at": [
-     21600,
-     2250
+     17780,
+     6560
     ],
-    "mount": "wall",
-    "serves": "Meeting TV",
-    "qty": 1,
-    "device": "tv"
+    "mount": "table",
+    "serves": "WS14",
+    "qty": 1
    },
    {
     "id": "D-017",
     "type": "combo",
     "at": [
-     7050,
-     13700
+     19180,
+     6560
+    ],
+    "mount": "table",
+    "serves": "WS15",
+    "qty": 1
+   },
+   {
+    "id": "D-018",
+    "type": "combo",
+    "at": [
+     16380,
+     6840
+    ],
+    "mount": "table",
+    "serves": "WS16",
+    "qty": 1
+   },
+   {
+    "id": "D-019",
+    "type": "combo",
+    "at": [
+     17780,
+     6840
+    ],
+    "mount": "table",
+    "serves": "WS17",
+    "qty": 1
+   },
+   {
+    "id": "D-020",
+    "type": "combo",
+    "at": [
+     19180,
+     6840
+    ],
+    "mount": "table",
+    "serves": "WS18",
+    "qty": 1
+   },
+   {
+    "id": "D-021",
+    "type": "combo",
+    "at": [
+     18800,
+     2400
+    ],
+    "mount": "table",
+    "serves": "Meeting table",
+    "qty": 2
+   },
+   {
+    "id": "D-022",
+    "type": "combo",
+    "at": [
+     21650,
+     2000
+    ],
+    "mount": "wall",
+    "serves": "Meeting TV",
+    "qty": 1,
+    "device": "tv",
+    "label_side": "left"
+   },
+   {
+    "id": "D-023",
+    "type": "combo",
+    "at": [
+     15600,
+     1100
+    ],
+    "mount": "wall",
+    "serves": "Focus room TV",
+    "qty": 1,
+    "device": "tv",
+    "label_side": "left"
+   },
+   {
+    "id": "D-024",
+    "type": "combo",
+    "at": [
+     4800,
+     12750
     ],
     "mount": "wall",
     "serves": "MFP",
     "qty": 1,
     "device": "printer"
+   },
+   {
+    "id": "D-025",
+    "type": "combo",
+    "at": [
+     9450,
+     12900
+    ],
+    "mount": "table",
+    "serves": "Reception",
+    "qty": 1,
+    "label_side": "left"
    }
   ],
   "aps": [
    {
     "id": "AP-01",
     "at": [
-     5200,
-     7400
+     3300,
+     7850
     ],
     "model": "verify",
     "poe_w": 25.5
@@ -1068,8 +1577,8 @@
    {
     "id": "AP-02",
     "at": [
-     14600,
-     7400
+     10500,
+     2950
     ],
     "model": "verify",
     "poe_w": 25.5
@@ -1077,17 +1586,8 @@
    {
     "id": "AP-03",
     "at": [
-     17300,
-     3900
-    ],
-    "model": "verify",
-    "poe_w": 25.5
-   },
-   {
-    "id": "AP-04",
-    "at": [
-     19000,
-     9500
+     18700,
+     7850
     ],
     "model": "verify",
     "poe_w": 25.5
@@ -1097,8 +1597,8 @@
    {
     "id": "CAM-01",
     "at": [
-     13000,
-     13600
+     12000,
+     11300
     ],
     "model": "verify",
     "poe_w": 12.95
@@ -1106,8 +1606,8 @@
    {
     "id": "CAM-02",
     "at": [
-     3000,
-     10600
+     5000,
+     8700
     ],
     "model": "verify",
     "poe_w": 12.95
@@ -1115,8 +1615,17 @@
    {
     "id": "CAM-03",
     "at": [
-     15000,
-     4900
+     14500,
+     4600
+    ],
+    "model": "verify",
+    "poe_w": 12.95
+   },
+   {
+    "id": "CAM-04",
+    "at": [
+     3400,
+     13500
     ],
     "model": "verify",
     "poe_w": 12.95
@@ -1126,7 +1635,7 @@
    {
     "id": "DA-01",
     "at": [
-     9900,
+     10800,
      13450
     ],
     "model": "verify",
@@ -1135,8 +1644,8 @@
    {
     "id": "DA-02",
     "at": [
-     2800,
-     12800
+     2200,
+     9900
     ],
     "model": "verify",
     "poe_w": 12.95
@@ -1146,57 +1655,245 @@
    {
     "id": "RACK-01",
     "rect": [
-     300,
-     11400,
+     500,
+     11900,
      600,
      1000
     ],
-    "size_u": 42
+    "size_u": 42,
+    "front": "down"
    }
   ],
   "trays": [
    {
     "path": [
      [
-      1250,
-      11000
+      800,
+      12400
      ],
      [
-      1250,
-      4400
+      800,
+      9200
      ],
      [
-      21000,
-      4400
+      20500,
+      9200
      ]
     ],
-    "kind": "ceiling"
+    "kind": "ceiling",
+    "service": "data"
    },
    {
     "path": [
      [
-      11000,
-      4400
+      7000,
+      9200
      ],
      [
-      11000,
-      12500
+      7000,
+      4500
+     ],
+     [
+      20000,
+      4500
      ]
     ],
-    "kind": "ceiling"
+    "kind": "ceiling",
+    "service": "data"
    },
    {
     "path": [
      [
-      1250,
-      4400
+      7000,
+      4500
      ],
      [
-      1250,
-      2000
+      1500,
+      4500
      ]
     ],
-    "kind": "ceiling"
+    "kind": "ceiling",
+    "service": "data"
+   },
+   {
+    "path": [
+     [
+      3860,
+      12700
+     ],
+     [
+      3860,
+      9700
+     ],
+     [
+      20500,
+      9700
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "power"
+   },
+   {
+    "path": [
+     [
+      7400,
+      9700
+     ],
+     [
+      7400,
+      4950
+     ],
+     [
+      20000,
+      4950
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "power"
+   },
+   {
+    "path": [
+     [
+      7400,
+      4950
+     ],
+     [
+      1500,
+      4950
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "power"
+   },
+   {
+    "path": [
+     [
+      3780,
+      13250
+     ],
+     [
+      800,
+      13250
+     ],
+     [
+      800,
+      12900
+     ]
+    ],
+    "kind": "underfloor",
+    "service": "power"
+   },
+   {
+    "path": [
+     [
+      3850,
+      9200
+     ],
+     [
+      3850,
+      7500
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "data"
+   },
+   {
+    "path": [
+     [
+      4250,
+      9700
+     ],
+     [
+      4250,
+      7500
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "power"
+   },
+   {
+    "path": [
+     [
+      10850,
+      9200
+     ],
+     [
+      10850,
+      7500
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "data"
+   },
+   {
+    "path": [
+     [
+      11250,
+      9700
+     ],
+     [
+      11250,
+      7500
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "power"
+   },
+   {
+    "path": [
+     [
+      17850,
+      9200
+     ],
+     [
+      17850,
+      7500
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "data"
+   },
+   {
+    "path": [
+     [
+      18250,
+      9700
+     ],
+     [
+      18250,
+      7500
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "power"
+   },
+   {
+    "path": [
+     [
+      9650,
+      9200
+     ],
+     [
+      9650,
+      11300
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "data"
+   },
+   {
+    "path": [
+     [
+      4800,
+      9200
+     ],
+     [
+      4800,
+      13000
+     ]
+    ],
+    "kind": "ceiling",
+    "service": "data"
    }
   ],
   "equipment": [
@@ -1303,8 +2000,14 @@
     "dedicated": true
    },
    {
-    "id": "C-AC",
-    "purpose": "Server room A/C (duty + standby)",
+    "id": "C-AC1",
+    "purpose": "Server room A/C 1 (duty)",
+    "amps": 20,
+    "dedicated": true
+   },
+   {
+    "id": "C-AC2",
+    "purpose": "Server room A/C 2 (standby), separate breaker",
     "amps": 20,
     "dedicated": true
    },
@@ -1319,10 +2022,82 @@
     "purpose": "Workstations WS7–WS12",
     "amps": 20,
     "dedicated": false
+   },
+   {
+    "id": "C-WS3",
+    "purpose": "Workstations WS13–WS18",
+    "amps": 20,
+    "dedicated": false
+   },
+   {
+    "id": "C-MFP",
+    "purpose": "Large printer (MFP)",
+    "amps": 20,
+    "dedicated": true
    }
   ],
   "rack_location_for_cable": "RACK-01",
-  "ceiling_height_mm": 2700
+  "ceiling_height_mm": 2700,
+  "cooling": [
+   {
+    "id": "AC-01",
+    "rect": [
+     250,
+     13720,
+     950,
+     250
+    ],
+    "kw": 3.5,
+    "role": "duty",
+    "model": "verify (wall split, 24/7)"
+   },
+   {
+    "id": "AC-02",
+    "rect": [
+     1400,
+     13720,
+     950,
+     250
+    ],
+    "kw": 3.5,
+    "role": "standby",
+    "model": "verify (wall split, 24/7)"
+   }
+  ],
+  "sensors": [
+   {
+    "id": "SMK-01",
+    "type": "smoke",
+    "at": [
+     2050,
+     12400
+    ]
+   },
+   {
+    "id": "TH-01",
+    "type": "temp",
+    "at": [
+     1400,
+     13200
+    ]
+   },
+   {
+    "id": "LK-01",
+    "type": "leak",
+    "at": [
+     2650,
+     13600
+    ]
+   },
+   {
+    "id": "FE-01",
+    "type": "extinguisher",
+    "at": [
+     3820,
+     12200
+    ]
+   }
+  ]
  },
  "network": {
   "site_octet": 99,
@@ -1366,16 +2141,110 @@
  },
  "assumptions": [
   "Sample geometry – not a real building",
-  "Ceiling height 2.7 m",
-  "False ceiling throughout (tray above ceiling)"
+  "Ceiling height 2.7 m; false ceiling, except in the server room",
+  "West and south sides are party walls, so windows are on the north and east only"
  ],
  "open_questions": [
-  "Building riser location – confirm with landlord",
-  "Glass or plasterboard for meeting room walls?"
+  "Building riser location and A/C outdoor unit position – confirm with landlord",
+  "Fire escape: is one exit enough for this floor? Fire consultant to confirm",
+  "Raised floor loading for a full rack – structural engineer to confirm"
  ],
  "notes": [
-  "Each workstation: 2 power + 1 data (combo floor box)",
-  "Server room A/C runs 24/7, duty + standby",
-  "Data / power points shown are requirements for the M&E contractor"
+  "Workstations: 1 data + 1 twin power in a desk module, fed by service poles from the ceiling tray",
+  "Server room: door on the main walkway, 150 mm raised floor, two A/C units with auto-changeover on separate breakers",
+  "Fire-stop every tray and trunking opening in the server room walls",
+  "Data and power run in separate trunking, 300 mm or more apart, and cross at 90°"
+ ],
+ "windows": [
+  {
+   "id": "W-01",
+   "at": [
+    900,
+    0
+   ],
+   "width": 2200,
+   "wall": "h"
+  },
+  {
+   "id": "W-02",
+   "at": [
+    4900,
+    0
+   ],
+   "width": 2200,
+   "wall": "h"
+  },
+  {
+   "id": "W-03",
+   "at": [
+    8600,
+    0
+   ],
+   "width": 1800,
+   "wall": "h"
+  },
+  {
+   "id": "W-04",
+   "at": [
+    10800,
+    0
+   ],
+   "width": 1800,
+   "wall": "h"
+  },
+  {
+   "id": "W-05",
+   "at": [
+    13600,
+    0
+   ],
+   "width": 1800,
+   "wall": "h"
+  },
+  {
+   "id": "W-06",
+   "at": [
+    16700,
+    0
+   ],
+   "width": 2200,
+   "wall": "h"
+  },
+  {
+   "id": "W-07",
+   "at": [
+    19300,
+    0
+   ],
+   "width": 2200,
+   "wall": "h"
+  },
+  {
+   "id": "W-08",
+   "at": [
+    22000,
+    5200
+   ],
+   "width": 2200,
+   "wall": "v"
+  },
+  {
+   "id": "W-09",
+   "at": [
+    22000,
+    7900
+   ],
+   "width": 1800,
+   "wall": "v"
+  },
+  {
+   "id": "W-10",
+   "at": [
+    22000,
+    11000
+   ],
+   "width": 1800,
+   "wall": "v"
+  }
  ]
 }
