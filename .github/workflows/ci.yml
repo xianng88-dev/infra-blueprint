@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Build the sample and check VLANs, IPs and ports
+        run: python scripts/build.py assets/example-plan.json --out out/
+      - name: Sample passes its own design review
+        run: python scripts/design.py assets/example-plan.json --strict
+      - name: Committed sample is up to date
+        run: diff -r --exclude=network-docs.xlsx out examples/sample-office
