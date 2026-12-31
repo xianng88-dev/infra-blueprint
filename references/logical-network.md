@@ -37,11 +37,13 @@ Optional VLANs, added only when the site needs them (define them in `network.vla
 
 | Range | Use |
 |---|---|
-| `.1` | Gateway: the firewall sub-interface or switch SVI for that VLAN. Use `.254` if `.1` can't be used (set `network.gateway: "high"`, or `gateway` on one VLAN). |
+| `.1` | Gateway: the firewall sub-interface or switch SVI for that VLAN. Use `.254` if `.1` can't be used (set `network.gateway: "high"`, or `gateway` on one VLAN). In a /23 that is the `.254` of the second /24, so it stays clear of the DHCP pool. |
 | `.2 – .99` | Static addresses and DHCP reservations, in fixed blocks per device type (below) |
 | `.100 – .250` | DHCP pool. In a /23 the pool runs from `.100` of the first /24 to `.250` of the second, so 10.x.40.100 – 10.x.41.250 holds 407 leases |
 | `.251 – .253` | Spare |
 | `.254` | Reserved (alternate gateway, or VRRP/HA virtual IP) |
+
+A VLAN smaller than /24 keeps the same order, scaled to its size: gateway, about 40% static, then DHCP. A /26 gets statics `.2 – .24` and DHCP `.25 – .58`.
 
 Static blocks (last octet of the first /24):
 

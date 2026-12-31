@@ -102,7 +102,7 @@ def analyse(plan):
         v = vb.get(name)
         if not v or not v.get("subnet"):
             continue
-        cap = v["dhcp_size"] if v.get("dhcp") else 98  # statics .2-.99
+        cap = v["dhcp_size"] if v.get("dhcp") else v["static_end"] - 1  # statics .2-.99
         if n > cap:
             warnings.append(f"{name}: about {n} addresses needed (incl. growth) but the "
                             f"{'DHCP pool' if v.get('dhcp') else 'static range'} holds {cap}. Use a larger prefix.")

@@ -1,8 +1,31 @@
-# Infra Blueprint: a Claude skill
+# Infra Blueprint
 
-> **Floor plan in. Network out.** Turn an office floor plan into a complete IT infrastructure plan: data and power points, Wi-Fi APs, cable trays, server room, racks, switches, PoE and UPS sizing, CCTV and door access, plus the network itself: VLAN structure, 10.x IP plan, every switch port and interconnect, and firewall policy. You get four drawings (floor plan, physical network, logical L3, port-level rack) in Figma, a Claude design canvas or SVG, and a network documentation workbook.
+**Floor plan in. Network out.** A Claude skill that turns an office floor plan into a complete IT infrastructure plan.
 
-Most "floor plan" tools stop at furniture, and most network-diagram tools ignore the building. This skill connects the two. Claude reads the floor plan, plans the physical and logical IT layers together, checks the numbers, and produces drawings a fit-out contractor, an electrician and a network engineer can all work from.
+[![CI](https://github.com/xianng88-dev/infra-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/xianng88-dev/infra-blueprint/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/xianng88-dev/infra-blueprint)](https://github.com/xianng88-dev/infra-blueprint/releases/latest)
+[![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/xianng88-dev/infra-blueprint)](https://github.com/xianng88-dev/infra-blueprint/stargazers)
+
+![Demo: a floor plan becomes four drawings](docs/demo.gif)
+
+Give Claude a floor plan and a headcount. You get data and power points, Wi-Fi, cable trays, racks, PoE and UPS sizing, CCTV and door access, plus the network itself: VLANs, a 10.x IP plan, every switch port and the firewall policy. The fit-out contractor, the electrician and the network engineer can all work from the same plan.
+
+**[Install](#install)** · **[Try it](#try-it)** · **[See the sample output](examples/sample-office/)** · **[Roadmap](ROADMAP.md)**
+
+## Install
+
+**Claude app (web or desktop):** [download `infra-blueprint.skill`](https://github.com/xianng88-dev/infra-blueprint/releases/latest/download/infra-blueprint.skill) and add it where you manage your skills. On a work account, your organisation decides whether custom skills are allowed.
+
+**Claude Code:**
+
+```bash
+git clone https://github.com/xianng88-dev/infra-blueprint.git ~/.claude/skills/infra-blueprint
+```
+
+You need Python 3.8 or later. `openpyxl` is optional, for the Excel workbook. Figma and the Claude design canvas are optional too, because you always get SVG files.
+
+## The drawings
 
 ![Floor plan](docs/floorplan.png)
 
@@ -43,6 +66,7 @@ The SVGs snap every coordinate to a whole pixel, so walls, ticks and dimension l
 - `10.<site>.<VLAN ID>.0`: one /16 per site, so every site summarises cleanly over SD-WAN. Never 192.168.x.x.
 - Gateway `.1` (or `.254` if `.1` can't be used). Statics and reservations in `.2–.99`, in fixed blocks per device type. DHCP from `.100`.
 - AP ports are trunks (MGMT native, Wi-Fi VLANs tagged), and switch and firewall trunks use native VLAN 999.
+- A consistency check stops the build if VLANs, IP addresses or switch ports contradict each other.
 - It warns when a pool is too small for headcount × devices × growth.
 
 Full rules: `references/logical-network.md`.
@@ -58,18 +82,6 @@ Full rules: `references/logical-network.md`.
 7. **Check and hand over** the drawings, report, port map, BOM, assumptions and the questions for your landlord or M&E contractor.
 
 Everything is driven from one `plan.json` (schema in `references/plan-schema.md`, full example in `assets/example-plan.json`), so revisions re-render consistently.
-
-## Install
-
-**Claude Code**
-
-```bash
-git clone https://github.com/<you>/infra-blueprint.git ~/.claude/skills/infra-blueprint
-```
-
-**Claude app (claude.ai / desktop)**: download the `.skill` file from the Releases page, or zip this folder, and add it where you manage your skills. Your organisation's settings decide whether custom skills are allowed.
-
-Requirements: Python 3.8+. The scripts use the standard library only; `openpyxl` is optional, for the Excel workbook. Figma output needs the Figma connector; canvas output needs Claude's Design artifact type. Neither is required, because the SVGs always work.
 
 ## Try it
 
@@ -87,7 +99,7 @@ Or run the scripts directly on the sample:
 ```bash
 pip install openpyxl          # optional, for network-docs.xlsx (CSVs are always written)
 python scripts/build.py assets/example-plan.json --out out/
-open out/preview.html
+# then open out/preview.html in your browser
 ```
 
 The rendered sample is in `examples/sample-office/`.
@@ -124,30 +136,32 @@ infra-blueprint/
 │   ├── symbols.md             # colours and symbols used in every renderer
 │   └── renderers.md           # Figma, Claude canvas, SVG
 ├── scripts/
-│   ├── build.py               # one command: calc + netdoc + render
+│   ├── build.py               # one command: calc + netdoc + render + check
 │   ├── netlib.py              # VLAN/IP planner, static IPs, switch ports, interconnects, patch panels, policy
 │   ├── calc.py                # counts, ports, PoE, UPS, cable, pool sizing, BOM, warnings
 │   ├── netdoc.py              # network documentation workbook + CSVs
-│   └── render_svg.py          # floor plan, physical network, logical L3, rack with port detail
+│   ├── render_svg.py          # floor plan, physical network, logical L3, rack with port detail
+│   └── check.py               # stops the build if VLANs, IPs or ports contradict each other
 ├── assets/example-plan.json   # complete worked example
-├── examples/sample-office/   # rendered output of the example
+├── tests/                     # run with: python -m unittest discover -s tests
+├── examples/sample-office/    # rendered output of the example
 └── docs/                      # images for this README
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome, especially:
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md). Before you share a plan, remove real IP ranges, public addresses, credentials and client names.
 
-- Regional defaults (outlet types, circuit ratings) as optional reference files
-- More renderers (draw.io XML, Visio VSDX, DXF)
-- Vendor config snippets generated from the port table (port descriptions, VLANs, trunks)
-- Better automatic label placement
-- Test plans from real (anonymised) offices
+## About the author
 
-Before sharing a plan, remove anything sensitive: real IP ranges, public addresses, device credentials, client names.
+Infra Blueprint is made by **Alvin Ng (Ng Hong Xian)**: [@xianng88-dev](https://github.com/xianng88-dev).
 
 ## Licence and credit
 
-Copyright © 2026 Alvin Ng. Licensed under the [Apache License 2.0](LICENSE).
+Copyright © 2026 Alvin Ng (Ng Hong Xian). Licensed under the [Apache License 2.0](LICENSE).
 
-You're welcome to use, fork and build on this skill. If you redistribute it or a modified version, keep the [NOTICE](NOTICE) file and the credit to the original author. To cite it, see [CITATION.cff](CITATION.cff).
+Use it, fork it and build on it freely, including at work. If you redistribute it or a modified version, keep the [NOTICE](NOTICE) file and the credit to the original author. To cite it, see [CITATION.cff](CITATION.cff).
+
+Drawings carry a small "Made with Infra Blueprint" line. To leave it off, set `"credit": false` under `project` in `plan.json`, or run `build.py` with `--no-credit`.
+
+This is an independent project. It is not made or endorsed by Anthropic.

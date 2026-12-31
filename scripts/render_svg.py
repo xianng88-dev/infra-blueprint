@@ -31,6 +31,9 @@ ROOM_TEXT = {"office": "#1E3A8A", "meeting": "#9A4F0B", "boardroom": "#9A4F0B", 
              "server": "#5B34B0", "pantry": "#8A5A00", "reception": "#2F5D3A"}
 FONT = "Inter, 'Helvetica Neue', Arial, sans-serif"
 
+CREDIT = "Made with Infra Blueprint by Alvin Ng (Ng Hong Xian) · github.com/xianng88-dev/infra-blueprint"
+show_credit = True  # off with --no-credit, or "credit": false under project in plan.json
+
 
 def esc(s):
     return html.escape(str(s), quote=True)
@@ -60,6 +63,8 @@ class Svg:
                 f'font-weight="{weight}" fill="{fill or C["text"]}" text-anchor="{anchor}"{tr}{extra}>{esc(s)}</text>')
 
     def save(self, path):
+        if show_credit:
+            self.add(self.text(self.w - 70, self.h - 14, CREDIT, 9, 400, C["muted"], "end", name="Credit"))
         body = "\n".join(self.parts)
         with open(path, "w", encoding="utf-8") as f:
             f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
@@ -440,6 +445,15 @@ def physical_network(a, out, W=1640):
     sw_ids = [e["id"] for e in eq.values() if e.get("type") in netlib.SWITCH_TYPES]
     leaf = {s: [k for k in groups if k[0] == s] for s in sw_ids}
     n_leaf_rows = max([len(v) for v in leaf.values()] + [0])
+    # Switches with other switches on a lower tier (core, aggregation) show their own devices beside them; the rest below.
+    tier = {e["id"]: d for d, row in enumerate(rows_) for e in row}
+    pairs = [(l["from"], l["to"]) for l in a["inter"] if l["from"] in sw_ids and l["to"] in sw_ids]
+    parents = {x if tier[x] < tier[y] else y for x, y in pairs if tier[x] != tier[y]}
+    GW = 250
+    for row in rows_:  # widen the page until every switch has room for its devices
+        cell = max([310 if e["id"] in sw_ids else BOX_W + 20 for e in row] +
+                   [BOX_W + 2 * (40 + (len(leaf[e["id"]]) + 1) // 2 * (GW + 20)) for e in row if e["id"] in parents and leaf[e["id"]]])
+        W = max(W, 140 + cell * len(row))
     H = TOP + len(rows_) * (BOX_H + VG) + n_leaf_rows * 52 + 120
     svg = Svg(W, max(H, 700), f'Physical network – {proj.get("site", "")}')
     header(svg, "PHYSICAL NETWORK · PORT-TO-PORT · DRAFT", proj.get("name", ""), f'{proj.get("site", "")} · Rev {proj.get("revision", "")}')
@@ -501,13 +515,11 @@ def physical_network(a, out, W=1640):
     # endpoint groups under each switch
     items = []
     base_y = TOP + len(rows_) * (BOX_H + VG) - VG + 40
-    parents = {l["from"] for l in a["inter"] if l["to"] in sw_ids and l["from"] in sw_ids}
     for s in sw_ids:
         if s not in pos:
             continue
         sx, sy = pos[s]
         if s in parents:  # core / aggregation: lay its groups out sideways in its own row
-            GW = 250
             slots = []
             for j in range(len(leaf[s])):
                 side = 1 if j % 2 == 0 else -1
@@ -812,8 +824,11 @@ def main():
     ap.add_argument("plan")
     ap.add_argument("--out", default="out")
     ap.add_argument("--width", type=int, default=1640)
+    ap.add_argument("--no-credit", action="store_true", help="leave the Infra Blueprint credit line off the drawings")
     args = ap.parse_args()
     plan = netlib.load(args.plan)
+    global show_credit
+    show_credit = not args.no_credit and plan.get("project", {}).get("credit", True) is not False
     os.makedirs(args.out, exist_ok=True)
     a = calc.analyse(plan)
     sizes = OrderedDict()

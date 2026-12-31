@@ -1,0 +1,21 @@
+{
+ "counts": {
+  "Data outlets": 20,
+  "Power outlets": 20,
+  "Wi-Fi APs": 4,
+  "CCTV cameras": 3,
+  "Door access readers": 2,
+  "Racks": 1,
+  "Switches": 2,
+  "Horizontal cable runs": 29,
+  "VLANs (routed)": 6
+ },
+ "need": 32,
+ "usable": 66,
+ "poe_need": 166.8,
+ "poe_budget": 740.0,
+ "ups_need": 900,
+ "ups_have": 2000.0,
+ "cable_total": 736,
+ "warnings": []
+}

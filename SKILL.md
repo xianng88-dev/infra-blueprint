@@ -45,7 +45,7 @@ Fill `rooms`, `walls`, `doors`, `columns` and `furniture` in the plan file. If t
 
 Read `references/planning-rules.md` before this stage. It holds the sizing rules and the reasons behind them. In short:
 
-- **Server or comms room**: place it near the building riser, away from water and the façade, lockable, with its own A/C and a dedicated power circuit. If space is tight, a lockable wall cabinet is an option, but say what it costs in security and cooling.
+- **Server or comms room**: place it near the building riser, away from water and the facade, lockable, with its own A/C and a dedicated power circuit. If space is tight, a lockable wall cabinet is an option, but say what it costs in security and cooling.
 - **Points**: data and power at every workstation, desk, meeting table, TV or display, printer and AP, plus CCTV and door-access devices. Give every point an ID; these IDs become labels on the drawing and the patch panel.
 - **Wi-Fi**: size by area and by people, place APs centrally in the zones they serve, away from metal and thick walls, and check the coverage radius against the plan.
 - **Containment**: route ceiling trays from the rack to every zone; drops to points; keep every horizontal run under 90 m.
@@ -70,11 +70,12 @@ Run everything in one go:
 python scripts/build.py plan.json --out out/
 ```
 
-This runs three scripts:
+This runs four scripts:
 
 - **`calc.py`** writes `report.md` (counts, VLAN/IP table, switch ports versus demand with 20% spare, PoE budget, UPS sizing, cable runs, circuits, warnings), `portmap.csv` and `bom.csv`.
 - **`netdoc.py`** writes the network documentation: `network-docs.xlsx` (when openpyxl is installed) and the same tables as CSV in `out/netdoc/`. The tabs are VLANs, IP Assignments, Switch Ports, Interconnects, Patch Panels, Firewall Policy, Port Map, BOM and Warnings.
 - **`render_svg.py`** writes the four drawings (next stage).
+- **`check.py`** looks for contradictions: overlapping VLANs, a gateway or static address inside a DHCP pool, duplicate IPs or IDs, a port used twice, a device with no port. An error here stops the build; fix the plan rather than handing over the drawings.
 
 Read the warnings first: switch ports short, PoE over 80%, UPS too small, a cable run near or over 90 m, a DHCP pool smaller than the estimated demand, a VLAN that doesn't fit, or a device on an undefined VLAN. Fix the plan (add a switch, widen a VLAN, move the rack) and run it again. Never hand over a plan with unresolved red flags without calling them out.
 
@@ -90,7 +91,9 @@ Where the session has a Sheets artifact type and the person hasn't asked for Exc
 | `physical-network.svg` | ISP → load balancer → firewall → core → access switches, with the port number at **both ends** of every link, media/speed, management IPs, and endpoint groups with their port ranges and VLANs |
 | `logical.svg` | L3 view: firewall as the gateway, one card per VLAN (subnet, mask, gateway, DHCP range, static range, members), and the inter-VLAN policy matrix |
 | `rack.svg` | Elevation of each rack, U by U, plus the front panel of every switch and patch panel drawn port by port, coloured by VLAN; trunks, uplinks and spares marked |
-| `preview.html` | All four on one page | All geometry is snapped to whole pixels, so walls, ticks and dimension lines line up exactly when imported into Figma or Illustrator.
+| `preview.html` | All four on one page |
+
+All geometry is snapped to whole pixels, so walls, ticks and dimension lines line up exactly when imported into Figma or Illustrator.
 
 Then build it in the person's design tool. Check which tools this session actually has. If more than one is available and the person hasn't said which they want, ask once ("Figma or the Claude canvas?") and build there. Read `references/renderers.md` for the details:
 
@@ -101,6 +104,8 @@ Then build it in the person's design tool. Check which tools this session actual
 | Neither, or the tool is blocked (plan limits, network policy) | Hand over the SVGs; they import as editable layers when dragged into Figma, Visio, draw.io or Illustrator. |
 
 Use the same symbols and colours everywhere (`references/symbols.md`), so that a drawing made in Figma matches one made on the canvas.
+
+Each drawing carries a small "Made with Infra Blueprint" credit at the bottom right. If the person asks to leave it off, set `"credit": false` under `project` in `plan.json` (or run with `--no-credit`). Don't argue for keeping it.
 
 ### 8. Check before you hand over
 
@@ -123,7 +128,7 @@ People edit drawings by hand between turns. Before any change:
 1. Re-read the **current** drawing or file, not your memory of it, and compare it with your last version. Treat every difference as an intentional edit.
 2. Change only what was asked. If you spot a clash in something they placed (an AP on top of a label, a printer behind a door), point it out instead of moving it.
 3. If they keep "copy" or "option" versions, change only the one they name.
-4. Update `plan.json` to match, re-run `calc.py` and `render_svg.py`, and make the legend, schedule and notes agree with the drawing.
+4. Update `plan.json` to match, re-run `build.py`, and make the legend, schedule and notes agree with the drawing.
 
 ## Honesty rules
 

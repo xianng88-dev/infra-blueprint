@@ -4,6 +4,8 @@ title: "Infra Blueprint – a Claude skill for IT infrastructure and network pla
 authors:
   - given-names: Alvin
     family-names: Ng
-version: 0.2.0
-date-released: 2026-12-30
+    alias: Ng Hong Xian
+version: 0.2.1
+date-released: 2026-12-31
 license: Apache-2.0
+repository-code: "https://github.com/xianng88-dev/infra-blueprint"

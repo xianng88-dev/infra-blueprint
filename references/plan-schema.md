@@ -14,6 +14,7 @@ One JSON file describes the whole site. Units are **millimetres**. The origin is
     "author": "IT",
     "source": "Landlord floor plan L5 rev B (scaled)",  // what the geometry came from
     "headcount": 24                                       // used to size STAFF-WIFI
+    // optional: "credit": false leaves the "Made with Infra Blueprint" line off the drawings
   },
 
   "boundary": [[0,0],[22000,0],[22000,14000],[0,14000]],   // tenancy perimeter polygon
@@ -78,7 +79,7 @@ One JSON file describes the whole site. Units are **millimetres**. The origin is
 
   "network": {
     "site_octet": 99,          // site range 10.99.0.0/16
-    "gateway": "low",          // "low" = .1 (default), "high" = .254
+    "gateway": "low",          // "low" = .1 (default), "high" = .254 (in a /23, the .254 of the second /24)
     "growth": 0.3, "wifi_devices_per_user": 2.5, "guest_capacity": 50,
     "vlans": [],               // empty = default standard (MGMT 10, SVR 20, SECURITY 30, STAFF-LAN 40, STAFF-WIFI 50,
                                // GUEST-WIFI 60, UNUSED 999). Add entries to change a default or add a VLAN:

@@ -7,9 +7,10 @@ Default standard (override any of it in plan.json -> network):
             plus UNUSED 999 (not routed) for parked ports and trunk native VLAN
   Size      /24, except STAFF-LAN, STAFF-WIFI, GUEST-WIFI at /23
   Address   10.<site>.<vlan id>.0/<prefix>   (third octet = VLAN ID when it fits, else next free block)
-  Gateway   .1 (or .254 when .1 is not available: set "gateway": "high")
+  Gateway   .1 (or .254, the last usable address of the block, when .1 is not available: "gateway": "high")
   DHCP      starts at .100 (per VLAN, where DHCP is enabled), ends .250 of the last /24 in the block
   Statics   .2-.99 in fixed blocks per device type (see STATIC_BLOCKS)
+  Smaller   a VLAN smaller than /24 keeps the same split (about 40% static, then DHCP), scaled to its size
 """
 import ipaddress, json
 from collections import OrderedDict, defaultdict
@@ -98,7 +99,7 @@ def plan_vlans(plan, warnings=None):
     for i in set(x for x in ids if ids.count(x) > 1):
         warnings.append(f"VLAN ID {i} is used more than once")
 
-    gw_mode = n.get("gateway", "low")  # "low" -> .1, "high" -> .254 (last usable of the first /24)
+    gw_mode = n.get("gateway", "low")  # "low" -> .1, "high" -> last usable of the block (.254)
     used = []
     for d in sorted(defs, key=lambda x: x["id"]):
         if not d["routed"] or d["prefix"] is None:
@@ -126,17 +127,20 @@ def plan_vlans(plan, warnings=None):
             warnings.append(f'VLAN {d["name"]} subnet {net} is outside the site range {base}')
         used.append(net)
         first = int(net.network_address)
-        last24_base = int(net.broadcast_address) - 255  # start of the last /24 inside the block
-        per_gw = d["gateway"] or (str(ipaddress.ip_address(first + 254)) if gw_mode == "high" else str(ipaddress.ip_address(first + 1)))
+        last = int(net.broadcast_address)
+        static_end = 99 if net.prefixlen <= 24 else net.num_addresses * 99 // 256
+        dhcp_first = 100 if net.prefixlen <= 24 else static_end + 1
+        per_gw = d["gateway"] or (str(ipaddress.ip_address(last - 1)) if gw_mode == "high" else str(ipaddress.ip_address(first + 1)))
         d["subnet"], d["gateway"], d["hosts"] = str(net), per_gw, net.num_addresses - 2
         d["mask"] = str(net.netmask)
         if d["dhcp"]:
-            d["dhcp_start"] = d["dhcp_start"] or str(ipaddress.ip_address(first + 100))
-            d["dhcp_end"] = d["dhcp_end"] or str(ipaddress.ip_address(last24_base + 250))
+            d["dhcp_start"] = d["dhcp_start"] or str(ipaddress.ip_address(first + dhcp_first))
+            d["dhcp_end"] = d["dhcp_end"] or str(ipaddress.ip_address(last - 5))
             d["dhcp_size"] = int(ipaddress.ip_address(d["dhcp_end"])) - int(ipaddress.ip_address(d["dhcp_start"])) + 1
         else:
             d["dhcp_start"] = d["dhcp_end"] = ""; d["dhcp_size"] = 0
-        d["static_range"] = f'{ipaddress.ip_address(first + 2)} – {ipaddress.ip_address(first + 99)}'
+        d["static_range"] = f'{ipaddress.ip_address(first + 2)} – {ipaddress.ip_address(first + static_end)}'
+        d["static_end"] = static_end
         d["dns"] = d["dns"] or d["gateway"]
     return sorted(defs, key=lambda x: x["id"])
 
@@ -216,6 +220,9 @@ def assign_ips(plan, vlans, warnings=None):
         cur = cursor[vname].get(key, blk[1])
         if cur > blk[2]:
             warnings.append(f"{vname}: static block for {'/'.join(key)} is full (.{blk[1]}–.{blk[2]}); {dev_id} not assigned")
+            return
+        if cur > v["static_end"]:
+            warnings.append(f'{vname}: {v["subnet"]} is too small for the default static blocks; {dev_id} not assigned (use a /24)')
             return
         cursor[vname][key] = cur + 1
         ip = str(ipaddress.ip_address(int(net.network_address) + cur))

@@ -27,7 +27,7 @@ Allow about 700–800 mm of table edge per seat.
 
 ## 2. Server / comms room
 
-**Where to put it (best first):** next to the building riser or where the ISP fibre enters; an internal room with no exterior window; not under wet areas such as toilets or pantries; not on a façade that gets the afternoon sun.
+**Where to put it (best first):** next to the building riser or where the ISP fibre enters; an internal room with no exterior window; not under wet areas such as toilets or pantries; not on a facade that gets the afternoon sun.
 
 **Size:** one 42U rack with 1000 mm clear in front and 600 mm behind needs about 2.4 × 2.5 m. Add 0.8 m of width for each extra rack.
 
